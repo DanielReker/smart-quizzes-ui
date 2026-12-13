@@ -1,13 +1,4 @@
-import {
-    Box,
-    Chip,
-    Divider,
-    FormControlLabel,
-    Paper,
-    Switch,
-    TextField,
-    Typography
-} from '@mui/material';
+import {Box, Chip, Divider, FormControlLabel, Paper, Switch, TextField, Typography} from '@mui/material';
 import {formatHumanDuration, getTotalDurationSeconds} from '../utils/duration';
 
 export interface QuizSettingsData {
@@ -55,6 +46,7 @@ export const QuizSettingsFields = ({
                         margin="normal"
                         required
                         disabled={disabled}
+                        slotProps={{htmlInput: {maxLength: 255}}}
                     />
                     <TextField
                         fullWidth

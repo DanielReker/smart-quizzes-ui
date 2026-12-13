@@ -40,14 +40,8 @@ import type {
     AnswersSubmitRequest,
     AnswerSubmitRequestVariant
 } from '../api/generated/model';
-import {
-    type AnswerValueState,
-    SubmissionAnswerCard
-} from '../components/questions/SubmissionAnswerCard.tsx';
-import {
-    getTotalDurationSeconds,
-    parseIsoDuration
-} from '../utils/duration.ts';
+import {type AnswerValueState, SubmissionAnswerCard} from '../components/questions/SubmissionAnswerCard.tsx';
+import {getTotalDurationSeconds, parseIsoDuration} from '../utils/duration.ts';
 
 export const SubmissionPage = () => {
     const { submissionId } = useParams<{ submissionId: string }>();
@@ -282,15 +276,26 @@ export const SubmissionPage = () => {
         const checkTime = () => {
             const now = Date.now();
             const diff = Math.max(0, Math.floor((endTime - now) / 1000));
-            setRemainingSeconds(diff);
 
             if (diff <= 0) {
-                handleTimeExpiredInternal();
+                setRemainingSeconds(null);
+                void handleTimeExpiredInternal();
+                return false;
             }
+
+            setRemainingSeconds(diff);
+            return true;
         };
 
-        checkTime();
-        const timer = setInterval(checkTime, 1000);
+        if (!checkTime()) {
+            return;
+        }
+
+        const timer = setInterval(() => {
+            if (!checkTime()) {
+                clearInterval(timer);
+            }
+        }, 1000);
 
         return () => clearInterval(timer);
     }, [hasTimeLimit, totalDurationSeconds, submission?.startedAt, handleTimeExpiredInternal]);
@@ -455,7 +460,7 @@ export const SubmissionPage = () => {
                     </Box>
 
                     <Stack direction="row" spacing={1.5} alignItems="center">
-                        {hasTimeLimit && remainingSeconds !== null && (
+                        {hasTimeLimit && remainingSeconds !== null && !isBlocked && (
                             <Chip
                                 icon={<TimerIcon />}
                                 label={formatTimer(remainingSeconds)}

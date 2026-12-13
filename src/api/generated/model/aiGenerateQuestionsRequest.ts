@@ -6,5 +6,6 @@
  */
 
 export interface AiGenerateQuestionsRequest {
+  /** @minLength 1 */
   prompt: string;
 }

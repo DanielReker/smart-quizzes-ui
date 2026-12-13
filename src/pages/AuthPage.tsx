@@ -1,5 +1,5 @@
 import {useState} from 'react';
-import {useForm} from 'react-hook-form';
+import {type RegisterOptions, useForm} from 'react-hook-form';
 import {Alert, Box, Button, Card, CardContent, Container, Tab, Tabs, TextField, Typography} from '@mui/material';
 import {useAuth} from "../auth/AuthContext.tsx";
 import {useLocation, useNavigate} from "react-router";
@@ -23,9 +23,32 @@ export const AuthPage = () => {
     const [error, setError] = useState<string | null>(null);
     const [isLoading, setIsLoading] = useState(false);
 
-    const { register: formRegister, handleSubmit, formState: { errors } } = useForm<AuthFormValues>({
+    const { register: formRegister, handleSubmit, clearErrors, formState: { errors } } = useForm<AuthFormValues>({
         defaultValues: { login: '', password: '' }
     });
+
+    const isRegisterMode = mode === 'register';
+
+    const loginRules: RegisterOptions<AuthFormValues, 'login'> = isRegisterMode
+        ? {
+            required: 'Придумайте логин',
+            pattern: {
+                value: /^[a-zA-Z0-9._-]{5,30}$/,
+                message: 'Логин должен содержать от 5 до 30 символов: латиница, цифры, . _ -'
+            }
+        }
+        : {
+            required: 'Введите логин'
+        };
+
+    const passwordRules: RegisterOptions<AuthFormValues, 'password'> = isRegisterMode
+        ? {
+            required: 'Придумайте пароль',
+            minLength: {value: 6, message: 'Пароль должен содержать не менее 6 символов'}
+        }
+        : {
+            required: 'Введите пароль'
+        };
 
     const onSubmit = async (data: AuthFormValues) => {
         setError(null);
@@ -60,7 +83,7 @@ export const AuthPage = () => {
                 <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
                     <Tabs
                         value={mode}
-                        onChange={(_, newVal) => { setMode(newVal); setError(null); }}
+                        onChange={(_, newVal) => { setMode(newVal); setError(null); clearErrors(); }}
                         variant="fullWidth"
                     >
                         <Tab label="Войти" value="login" />
@@ -84,10 +107,7 @@ export const AuthPage = () => {
                             label="Логин"
                             fullWidth
                             margin="normal"
-                            {...formRegister('login', {
-                                required: 'Придумайте логин',
-                                minLength: { value: 5, message: 'Логин должен содержать не менее 5 символов' }
-                            })}
+                            {...formRegister('login', loginRules)}
                             error={!!errors.login}
                             helperText={errors.login?.message as string}
                         />
@@ -97,10 +117,7 @@ export const AuthPage = () => {
                             type="password"
                             fullWidth
                             margin="normal"
-                            {...formRegister('password', {
-                                required: 'Придумайте пароль',
-                                minLength: { value: 6, message: 'Пароль должен содержать не менее 5 символов' }
-                            })}
+                            {...formRegister('password', passwordRules)}
                             error={!!errors.password}
                             helperText={errors.password?.message as string}
                         />

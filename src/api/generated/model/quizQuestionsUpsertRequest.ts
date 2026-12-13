@@ -4,8 +4,12 @@
  * OpenAPI definition
  * OpenAPI spec version: v0
  */
-import type { QuestionDtoVariant } from './questionDtoVariant';
+import type {QuestionDtoVariant} from './questionDtoVariant';
 
 export interface QuizQuestionsUpsertRequest {
+  /**
+     * @minItems 0
+     * @maxItems 200
+     */
   questions: QuestionDtoVariant[];
 }

@@ -23,6 +23,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/QuizzesResponse"
           description: OK
+        "400":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ErrorDto"
+          description: Bad Request
         "401":
           content:
             '*/*':
@@ -60,6 +66,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/QuizResponse"
           description: OK
+        "400":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ErrorDto"
+          description: Bad Request
         "401":
           content:
             '*/*':
@@ -99,6 +111,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/QuizResponse"
           description: OK
+        "400":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ErrorDto"
+          description: Bad Request
         "401":
           content:
             '*/*':
@@ -143,6 +161,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/QuizResponse"
           description: OK
+        "400":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ErrorDto"
+          description: Bad Request
         "401":
           content:
             '*/*':
@@ -188,6 +212,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/QuizResponse"
           description: OK
+        "400":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ErrorDto"
+          description: Bad Request
         "401":
           content:
             '*/*':
@@ -233,6 +263,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/QuizResponse"
           description: OK
+        "400":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ErrorDto"
+          description: Bad Request
         "401":
           content:
             '*/*':
@@ -272,6 +308,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/QuizResponse"
           description: OK
+        "400":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ErrorDto"
+          description: Bad Request
         "401":
           content:
             '*/*':
@@ -311,6 +353,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/QuizResponse"
           description: OK
+        "400":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ErrorDto"
+          description: Bad Request
         "401":
           content:
             '*/*':
@@ -350,6 +398,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/ShortQuizResponse"
           description: OK
+        "400":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ErrorDto"
+          description: Bad Request
         "401":
           content:
             '*/*':
@@ -389,6 +443,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/StatsResponse"
           description: OK
+        "400":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ErrorDto"
+          description: Bad Request
         "401":
           content:
             '*/*':
@@ -428,6 +488,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/SubmissionResponse"
           description: OK
+        "400":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ErrorDto"
+          description: Bad Request
         "401":
           content:
             '*/*':
@@ -467,6 +533,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/SubmissionResponse"
           description: OK
+        "400":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ErrorDto"
+          description: Bad Request
         "401":
           content:
             '*/*':
@@ -512,6 +584,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/SubmissionResponse"
           description: OK
+        "400":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ErrorDto"
+          description: Bad Request
         "401":
           content:
             '*/*':
@@ -551,6 +629,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/SubmissionResponse"
           description: OK
+        "400":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ErrorDto"
+          description: Bad Request
         "401":
           content:
             '*/*':
@@ -596,6 +680,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/HintDto"
           description: OK
+        "400":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ErrorDto"
+          description: Bad Request
         "401":
           content:
             '*/*':
@@ -628,6 +718,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/SessionResponse"
           description: OK
+        "400":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ErrorDto"
+          description: Bad Request
         "401":
           content:
             '*/*':
@@ -658,6 +754,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/UserResponse"
           description: OK
+        "400":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ErrorDto"
+          description: Bad Request
         "401":
           content:
             '*/*':
@@ -692,6 +794,12 @@ paths:
       responses:
         "200":
           description: OK
+        "400":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ErrorDto"
+          description: Bad Request
         "401":
           content:
             '*/*':
@@ -720,6 +828,12 @@ paths:
       responses:
         "200":
           description: OK
+        "400":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ErrorDto"
+          description: Bad Request
         "401":
           content:
             '*/*':
@@ -748,6 +862,12 @@ paths:
       responses:
         "200":
           description: OK
+        "400":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ErrorDto"
+          description: Bad Request
         "401":
           content:
             '*/*':
@@ -792,6 +912,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/SessionResponse"
           description: OK
+        "400":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ErrorDto"
+          description: Bad Request
         "401":
           content:
             '*/*':
@@ -819,6 +945,7 @@ components:
       properties:
         prompt:
           type: string
+          minLength: 1
       required:
         - prompt
     AnswerResponseObject:
@@ -913,6 +1040,8 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/AnswerSubmitRequestVariant"
+          maxItems: 2147483647
+          minItems: 1
       required:
         - answers
     ChangeCredentialsRequest:
@@ -1000,6 +1129,8 @@ components:
       properties:
         password:
           type: string
+      required:
+        - password
     MultiChoiceAnswerResponse:
       allOf:
         - $ref: "#/components/schemas/AnswerResponseObject"
@@ -1046,7 +1177,6 @@ components:
                 $ref: "#/components/schemas/ChoiceDto"
       required:
         - hints
-        - isRequired
         - maxScore
         - name
         - position
@@ -1088,8 +1218,6 @@ components:
             - string
             - "null"
           format: uuid
-        isRequired:
-          type: boolean
         maxScore:
           type: number
           minimum: 0
@@ -1104,7 +1232,6 @@ components:
       required:
         - dtype
         - hints
-        - isRequired
         - maxScore
         - name
         - position
@@ -1173,6 +1300,8 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/QuestionDtoVariant"
+          maxItems: 200
+          minItems: 0
       required:
         - questions
     QuizResponse:
@@ -1358,7 +1487,6 @@ components:
                 $ref: "#/components/schemas/ChoiceDto"
       required:
         - hints
-        - isRequired
         - maxScore
         - name
         - position
@@ -1475,7 +1603,6 @@ components:
                 - "null"
       required:
         - hints
-        - isRequired
         - maxScore
         - name
         - position

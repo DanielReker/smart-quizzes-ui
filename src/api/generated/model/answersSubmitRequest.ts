@@ -4,8 +4,12 @@
  * OpenAPI definition
  * OpenAPI spec version: v0
  */
-import type { AnswerSubmitRequestVariant } from './answerSubmitRequestVariant';
+import type {AnswerSubmitRequestVariant} from './answerSubmitRequestVariant';
 
 export interface AnswersSubmitRequest {
+  /**
+     * @minItems 1
+     * @maxItems 2147483647
+     */
   answers: AnswerSubmitRequestVariant[];
 }

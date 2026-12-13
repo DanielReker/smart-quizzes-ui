@@ -1,23 +1,11 @@
-import {
-    Box,
-    Card,
-    CardContent,
-    Divider,
-    FormControlLabel,
-    IconButton,
-    Stack,
-    Switch,
-    TextField,
-    Tooltip,
-    Typography
-} from "@mui/material";
+import {Box, Card, CardContent, Divider, IconButton, Stack, TextField, Tooltip, Typography} from "@mui/material";
 import ArrowUpwardIcon from "@mui/icons-material/ArrowUpward";
 import ArrowDownwardIcon from "@mui/icons-material/ArrowDownward";
 import DeleteIcon from "@mui/icons-material/Delete";
 import {type Control, Controller, type UseFormSetValue} from "react-hook-form";
 import {ChoiceOptionsEditor} from "./ChoiceOptionsEditor.tsx";
 import {HintsEditor} from "./HintsEditor.tsx";
-import type {QuizQuestionsUpsertRequest, QuestionDtoVariant} from "../../api/generated/model";
+import type {QuestionDtoVariant, QuizQuestionsUpsertRequest} from "../../api/generated/model";
 
 interface QuestionCardProps {
     index: number;
@@ -87,7 +75,10 @@ export const QuestionCard = ({
                     <Controller
                         name={`questions.${index}.name`}
                         control={control}
-                        rules={{required: "Текст вопроса обязателен"}}
+                        rules={{
+                            required: "Текст вопроса обязателен",
+                            maxLength: {value: 255, message: "Текст вопроса не может превышать 255 символов"}
+                        }}
                         render={({field: nameField, fieldState}) => (
                             <TextField
                                 {...nameField}
@@ -119,17 +110,6 @@ export const QuestionCard = ({
                     />
 
                     <Box display="flex" gap={3} alignItems="center" flexWrap="wrap">
-                        <Controller
-                            name={`questions.${index}.isRequired`}
-                            control={control}
-                            render={({field: requiredField}) => (
-                                <FormControlLabel
-                                    control={<Switch {...requiredField} checked={Boolean(requiredField.value)}/>}
-                                    label="Обязателен"
-                                />
-                            )}
-                        />
-
                         <Controller
                             name={`questions.${index}.maxScore`}
                             control={control}

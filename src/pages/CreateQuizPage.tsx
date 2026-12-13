@@ -1,11 +1,11 @@
+import * as React from 'react';
 import {useState} from 'react';
 import {Alert, Box, Button, CircularProgress, Snackbar, Typography} from '@mui/material';
 import {useCreateQuiz} from '../api/generated';
 import type {QuizCreateRequest} from '../api/generated/model';
 import {useNavigate} from 'react-router';
-import {QuizSettingsFields, type QuizSettingsData} from '../components/QuizSettingsFields';
+import {type QuizSettingsData, QuizSettingsFields} from '../components/QuizSettingsFields';
 import {formatIsoDuration, getTotalDurationSeconds} from '../utils/duration';
-import * as React from "react";
 
 export const CreateQuizPage = () => {
     const navigate = useNavigate();
@@ -40,6 +40,15 @@ export const CreateQuizPage = () => {
             setNotification({
                 open: true,
                 message: 'Укажите название теста',
+                severity: 'error'
+            });
+            return;
+        }
+
+        if (settings.name.trim().length > 255) {
+            setNotification({
+                open: true,
+                message: 'Название теста не может превышать 255 символов',
                 severity: 'error'
             });
             return;

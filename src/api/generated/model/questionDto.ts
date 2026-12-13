@@ -4,7 +4,7 @@
  * OpenAPI definition
  * OpenAPI spec version: v0
  */
-import type { HintDto } from './hintDto';
+import type {HintDto} from './hintDto';
 
 export interface QuestionDto {
   /** @nullable */
@@ -13,7 +13,6 @@ export interface QuestionDto {
   hints: HintDto[];
   /** @nullable */
   id?: string | null;
-  isRequired: boolean;
   /** @minimum 0 */
   maxScore: number;
   /**

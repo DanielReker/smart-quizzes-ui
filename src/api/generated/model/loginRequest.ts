@@ -6,5 +6,5 @@
  */
 
 export interface LoginRequest {
-  password?: string;
+  password: string;
 }

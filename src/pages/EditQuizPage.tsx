@@ -37,24 +37,19 @@ import {
 } from '../api/generated';
 import {
     type MultiChoiceQuestionDto,
+    type QuestionDtoVariant,
     type QuizQuestionsUpsertRequest,
     type QuizResponse,
     QuizResponseStatus,
     type QuizUpdateRequest,
-    type QuestionDtoVariant,
     type SingleChoiceQuestionDto,
     type TextQuestionDto
 } from '../api/generated/model';
 import {QuestionCard} from '../components/questions/QuestionCard.tsx';
 import QuizStatus from '../components/QuizStatus.tsx';
 import {QuizNavigation} from '../components/QuizNavigation.tsx';
-import {QuizSettingsFields, type QuizSettingsData} from '../components/QuizSettingsFields.tsx';
-import {
-    formatHumanDuration,
-    formatIsoDuration,
-    getTotalDurationSeconds,
-    parseIsoDuration
-} from '../utils/duration';
+import {type QuizSettingsData, QuizSettingsFields} from '../components/QuizSettingsFields.tsx';
+import {formatHumanDuration, formatIsoDuration, getTotalDurationSeconds, parseIsoDuration} from '../utils/duration';
 
 function prepareChoiceQuestionForSave(
     question: SingleChoiceQuestionDto | MultiChoiceQuestionDto,
@@ -142,12 +137,20 @@ function validateQuizQuestions(questions: QuestionDtoVariant[]): string | null {
         return 'Добавьте хотя бы один вопрос в тест';
     }
 
+    if (questions.length > 200) {
+        return 'Тест может содержать не более 200 вопросов';
+    }
+
     for (let i = 0; i < questions.length; i++) {
         const q = questions[i];
         const qNum = i + 1;
 
         if (!q.name || !q.name.trim()) {
             return `Вопрос №${qNum}: заполните текст вопроса`;
+        }
+
+        if (q.name.length > 255) {
+            return `Вопрос №${qNum}: текст вопроса не может превышать 255 символов`;
         }
 
         const maxScore = Number(q.maxScore);
@@ -199,6 +202,9 @@ function validateQuizQuestions(questions: QuestionDtoVariant[]): string | null {
 function validateSettings(data: QuizSettingsData): string | null {
     if (!data.name.trim()) {
         return 'Укажите название теста';
+    }
+    if (data.name.trim().length > 255) {
+        return 'Название теста не может превышать 255 символов';
     }
     if (data.hasAttemptsLimit && (!data.maxAttempts || data.maxAttempts < 1)) {
         return 'Количество попыток должно быть не меньше 1';
@@ -599,7 +605,6 @@ const EditQuizContent = ({id, initialQuiz}: {id: string; initialQuiz: QuizRespon
                                 onClick={() => append({
                                     dtype: 'text',
                                     name: '',
-                                    isRequired: true,
                                     position: fields.length,
                                     maxScore: 1,
                                     hints: [],
@@ -617,7 +622,6 @@ const EditQuizContent = ({id, initialQuiz}: {id: string; initialQuiz: QuizRespon
                                 onClick={() => append({
                                     dtype: 'single-choice',
                                     name: '',
-                                    isRequired: true,
                                     position: fields.length,
                                     maxScore: 1,
                                     hints: [],
@@ -634,7 +638,6 @@ const EditQuizContent = ({id, initialQuiz}: {id: string; initialQuiz: QuizRespon
                                 onClick={() => append({
                                     dtype: 'multi-choice',
                                     name: '',
-                                    isRequired: true,
                                     position: fields.length,
                                     maxScore: 1,
                                     hints: [],
