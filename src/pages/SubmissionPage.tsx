@@ -1,4 +1,4 @@
-import {useCallback, useEffect, useRef, useState} from 'react';
+import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {useNavigate, useParams} from 'react-router';
 import {
     Alert,
@@ -30,6 +30,7 @@ import {useQueryClient} from '@tanstack/react-query';
 import {
     getGetSubmissionQueryKey,
     useFinishSubmission,
+    useGetQuiz,
     useGetQuizShort,
     useGetSubmission,
     useRevealHint,
@@ -41,6 +42,7 @@ import type {
     AnswerSubmitRequestVariant
 } from '../api/generated/model';
 import {type AnswerValueState, SubmissionAnswerCard} from '../components/questions/SubmissionAnswerCard.tsx';
+import {formatScore} from '../utils/format.ts';
 import {getTotalDurationSeconds, parseIsoDuration} from '../utils/duration.ts';
 
 export const SubmissionPage = () => {
@@ -118,6 +120,24 @@ export const SubmissionPage = () => {
             enabled: Boolean(submission?.quizId)
         }
     });
+
+    // Максимальный балл по вопросу есть только в полном ответе теста, а этот
+    // эндпоинт доступен владельцу квиза. Остальным придёт 403, и максимумы
+    // просто не отобразятся.
+    const { data: quiz } = useGetQuiz(submission?.quizId || '', {
+        query: {
+            enabled: Boolean(submission?.quizId),
+            retry: false
+        }
+    });
+
+    const maxScoresByQuestionName = useMemo(() => {
+        const maxScores = new Map<string, number>();
+        quiz?.questions.forEach((question) => {
+            maxScores.set(question.name, question.maxScore);
+        });
+        return maxScores;
+    }, [quiz]);
 
     const { mutateAsync: submitAnswersMutation } = useSubmitAnswers();
     const { mutateAsync: finishSubmissionMutation } = useFinishSubmission();
@@ -552,7 +572,7 @@ export const SubmissionPage = () => {
                             </Box>
                             {submission.score !== null && submission.score !== undefined && (
                                 <Chip
-                                    label={`Итоговый балл: ${submission.score}`}
+                                    label={`Итоговый балл: ${formatScore(submission.score, shortQuiz?.maxTotalScore)}`}
                                     color="success"
                                     sx={{ fontSize: '1.2rem', py: 2.5, px: 1, fontWeight: 700 }}
                                 />
@@ -593,6 +613,7 @@ export const SubmissionPage = () => {
                             answer={answer}
                             questionIndex={index}
                             value={answerValue}
+                            maxScore={maxScoresByQuestionName.get(answer.questionName)}
                             onChange={(newVal) => handleAnswerChange(answer.id, newVal)}
                             isBlocked={isBlocked}
                             submissionStatus={submission.status}

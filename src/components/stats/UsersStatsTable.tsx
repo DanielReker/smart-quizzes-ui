@@ -11,26 +11,27 @@ import {
     TableRow,
     TableSortLabel,
     TextField,
+    Tooltip,
     Typography
 } from '@mui/material';
 import SearchIcon from '@mui/icons-material/Search';
 import type {QuizUserStatsDto} from '../../api/generated/model';
 import {formatFullName, formatNumber} from '../../utils/format.ts';
 import {type SortDirection, sortRows} from '../../utils/sort.ts';
-import {PercentBar} from './PercentBar.tsx';
+import {ScoreBar} from './ScoreBar.tsx';
 
 type UserSortField =
     | 'fullName'
     | 'place'
     | 'attemptsCount'
     | 'totalScore'
-    | 'totalScorePercent'
     | 'zeroScoreAnswersPercent'
     | 'maxScoreAnswersPercent'
     | 'hintsUsedCount';
 
 interface UsersStatsTableProps {
     userStats: QuizUserStatsDto[];
+    maxTotalScore?: number | null;
     onSelectUser: (user: QuizUserStatsDto) => void;
 }
 
@@ -41,7 +42,7 @@ const getUserSortValue = (user: QuizUserStatsDto, field: UserSortField) => {
     return user[field];
 };
 
-export const UsersStatsTable = ({userStats, onSelectUser}: UsersStatsTableProps) => {
+export const UsersStatsTable = ({userStats, maxTotalScore, onSelectUser}: UsersStatsTableProps) => {
     const [sortField, setSortField] = useState<UserSortField>('place');
     const [sortDirection, setSortDirection] = useState<SortDirection>('asc');
     const [search, setSearch] = useState('');
@@ -64,15 +65,27 @@ export const UsersStatsTable = ({userStats, onSelectUser}: UsersStatsTableProps)
         return sortRows(filtered, (user) => getUserSortValue(user, sortField), sortDirection);
     }, [userStats, search, sortField, sortDirection]);
 
-    const renderSortLabel = (field: UserSortField, label: string) => (
-        <TableSortLabel
-            active={sortField === field}
-            direction={sortField === field ? sortDirection : 'asc'}
-            onClick={() => handleSort(field)}
-        >
-            {label}
-        </TableSortLabel>
-    );
+    const renderHeader = (field: UserSortField, label: string, tooltip?: string) => {
+        const sortLabel = (
+            <TableSortLabel
+                active={sortField === field}
+                direction={sortField === field ? sortDirection : 'asc'}
+                onClick={() => handleSort(field)}
+            >
+                {label}
+            </TableSortLabel>
+        );
+
+        if (!tooltip) {
+            return sortLabel;
+        }
+
+        return (
+            <Tooltip title={tooltip}>
+                {sortLabel}
+            </Tooltip>
+        );
+    };
 
     return (
         <Box>
@@ -94,24 +107,41 @@ export const UsersStatsTable = ({userStats, onSelectUser}: UsersStatsTableProps)
             />
 
             <TableContainer component={Paper} variant="outlined">
-                <Table size="small" sx={{minWidth: 900}}>
+                <Table size="small" sx={{minWidth: 980}}>
                     <TableHead>
                         <TableRow>
-                            <TableCell sx={{width: 72}}>{renderSortLabel('place', 'Место')}</TableCell>
-                            <TableCell>{renderSortLabel('fullName', 'Участник')}</TableCell>
-                            <TableCell align="right">{renderSortLabel('attemptsCount', 'Попыток')}</TableCell>
-                            <TableCell align="right">{renderSortLabel('totalScore', 'Балл')}</TableCell>
-                            <TableCell>
-                                {renderSortLabel('totalScorePercent', 'Процент выполнения')}
+                            <TableCell sx={{width: 72}}>{renderHeader('place', 'Место')}</TableCell>
+                            <TableCell>{renderHeader('fullName', 'Участник')}</TableCell>
+                            <TableCell align="right">
+                                {renderHeader('attemptsCount', 'Пройдено попыток')}
                             </TableCell>
                             <TableCell>
-                                {renderSortLabel('zeroScoreAnswersPercent', 'Ответов на 0')}
+                                {renderHeader(
+                                    'totalScore',
+                                    'Балл',
+                                    'Сумма баллов за лучшую попытку'
+                                )}
                             </TableCell>
                             <TableCell>
-                                {renderSortLabel('maxScoreAnswersPercent', 'Ответов на максимум')}
+                                {renderHeader(
+                                    'zeroScoreAnswersPercent',
+                                    'Ответов на 0',
+                                    'Доля ответов, за которые не начислены баллы'
+                                )}
+                            </TableCell>
+                            <TableCell>
+                                {renderHeader(
+                                    'maxScoreAnswersPercent',
+                                    'Ответов на максимум',
+                                    'Доля ответов, за которые начислен максимум баллов'
+                                )}
                             </TableCell>
                             <TableCell align="right">
-                                {renderSortLabel('hintsUsedCount', 'Подсказок')}
+                                {renderHeader(
+                                    'hintsUsedCount',
+                                    'Использовано подсказок',
+                                    'Суммарно за все попытки участника'
+                                )}
                             </TableCell>
                         </TableRow>
                     </TableHead>
@@ -134,22 +164,36 @@ export const UsersStatsTable = ({userStats, onSelectUser}: UsersStatsTableProps)
                                     </Typography>
                                 </TableCell>
                                 <TableCell align="right">{user.attemptsCount}</TableCell>
-                                <TableCell align="right">{formatNumber(user.totalScore)}</TableCell>
                                 <TableCell>
-                                    <PercentBar value={user.totalScorePercent} color="primary"/>
+                                    <ScoreBar
+                                        value={user.totalScore}
+                                        percent={user.totalScorePercent}
+                                        maxValue={maxTotalScore}
+                                        width={250}
+                                    />
                                 </TableCell>
                                 <TableCell>
-                                    <PercentBar value={user.zeroScoreAnswersPercent} color="error"/>
+                                    <ScoreBar
+                                        percent={user.zeroScoreAnswersPercent}
+                                        color="error"
+                                        width={150}
+                                    />
                                 </TableCell>
                                 <TableCell>
-                                    <PercentBar value={user.maxScoreAnswersPercent} color="success"/>
+                                    <ScoreBar
+                                        percent={user.maxScoreAnswersPercent}
+                                        color="success"
+                                        width={150}
+                                    />
                                 </TableCell>
-                                <TableCell align="right">{formatNumber(user.hintsUsedCount, 0)}</TableCell>
+                                <TableCell align="right">
+                                    {formatNumber(user.hintsUsedCount, 0)}
+                                </TableCell>
                             </TableRow>
                         ))}
                         {visibleUserStats.length === 0 && (
                             <TableRow>
-                                <TableCell colSpan={8} align="center" sx={{py: 4}}>
+                                <TableCell colSpan={7} align="center" sx={{py: 4}}>
                                     <Typography color="text.secondary">
                                         {userStats.length === 0
                                             ? 'Никто ещё не проходил этот тест'

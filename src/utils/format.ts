@@ -16,6 +16,16 @@ export function formatPercent(value: number | null | undefined, fractionDigits =
     return `${formatNumber(value, fractionDigits)}%`;
 }
 
+export function formatScore(score: number | null | undefined, maxScore: number | null | undefined): string {
+    if (score === null || score === undefined) {
+        return EMPTY_VALUE;
+    }
+    if (maxScore === null || maxScore === undefined) {
+        return formatNumber(score);
+    }
+    return `${formatNumber(score)} / ${formatNumber(maxScore)}`;
+}
+
 export function formatDateTime(value: string | null | undefined): string {
     if (!value) {
         return EMPTY_VALUE;

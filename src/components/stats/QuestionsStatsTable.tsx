@@ -1,6 +1,5 @@
 import {useMemo, useState} from 'react';
 import {
-    Box,
     Paper,
     Table,
     TableBody,
@@ -9,20 +8,18 @@ import {
     TableHead,
     TableRow,
     TableSortLabel,
+    Tooltip,
     Typography
 } from '@mui/material';
 import type {QuizQuestionStatsDto} from '../../api/generated/model';
 import {formatNumber} from '../../utils/format.ts';
 import {type SortDirection, sortRows} from '../../utils/sort.ts';
-import {PercentBar} from './PercentBar.tsx';
+import {ScoreBar} from './ScoreBar.tsx';
 
 type QuestionSortField =
     | 'order'
     | 'name'
-    | 'maxScore'
-    | 'averageScore'
     | 'averageScorePercent'
-    | 'medianScore'
     | 'medianScorePercent'
     | 'averageHintsUsedCount'
     | 'zeroScoreAnswersPercent'
@@ -75,46 +72,69 @@ export const QuestionsStatsTable = ({questionStats}: QuestionsStatsTableProps) =
         [questionStats, sortField, sortDirection, questionOrder]
     );
 
-    const renderSortLabel = (field: QuestionSortField, label: string) => (
-        <TableSortLabel
-            active={sortField === field}
-            direction={sortField === field ? sortDirection : 'asc'}
-            onClick={() => handleSort(field)}
-        >
-            {label}
-        </TableSortLabel>
-    );
+    const renderHeader = (field: QuestionSortField, label: string, tooltip?: string) => {
+        const sortLabel = (
+            <TableSortLabel
+                active={sortField === field}
+                direction={sortField === field ? sortDirection : 'asc'}
+                onClick={() => handleSort(field)}
+            >
+                {label}
+            </TableSortLabel>
+        );
 
-    const renderScoreCell = (
-        score: number | null | undefined,
-        percent: number | null | undefined
-    ) => (
-        <Box sx={{minWidth: 132}}>
-            <Typography variant="body2" fontWeight={500}>
-                {formatNumber(score)}
-            </Typography>
-            <PercentBar value={percent} width={120}/>
-        </Box>
-    );
+        if (!tooltip) {
+            return sortLabel;
+        }
+
+        return (
+            <Tooltip title={tooltip}>
+                {sortLabel}
+            </Tooltip>
+        );
+    };
 
     return (
         <TableContainer component={Paper} variant="outlined">
-            <Table size="small" sx={{minWidth: 1000}}>
+            <Table size="small" sx={{minWidth: 1040}}>
                 <TableHead>
                     <TableRow>
-                        <TableCell sx={{width: 56}}>{renderSortLabel('order', '№')}</TableCell>
-                        <TableCell>{renderSortLabel('name', 'Вопрос')}</TableCell>
-                        <TableCell align="right">{renderSortLabel('maxScore', 'Максимум')}</TableCell>
-                        <TableCell>{renderSortLabel('averageScore', 'Средний балл')}</TableCell>
-                        <TableCell>{renderSortLabel('medianScore', 'Медиана')}</TableCell>
+                        <TableCell sx={{width: 56}}>{renderHeader('order', '№')}</TableCell>
+                        <TableCell>{renderHeader('name', 'Вопрос')}</TableCell>
+                        <TableCell>
+                            {renderHeader(
+                                'averageScorePercent',
+                                'Средний балл',
+                                'Средний балл, набранный участниками за этот вопрос'
+                            )}
+                        </TableCell>
+                        <TableCell>
+                            {renderHeader(
+                                'medianScorePercent',
+                                'Медианный балл',
+                                'Медианный балл, набранный участниками за этот вопрос'
+                            )}
+                        </TableCell>
                         <TableCell align="right">
-                            {renderSortLabel('averageHintsUsedCount', 'Подсказок')}
+                            {renderHeader(
+                                'averageHintsUsedCount',
+                                'Ср. число подсказок',
+                                'Среднее число использованных подсказок на участника'
+                            )}
                         </TableCell>
                         <TableCell>
-                            {renderSortLabel('zeroScoreAnswersPercent', 'Ответов на 0')}
+                            {renderHeader(
+                                'zeroScoreAnswersPercent',
+                                'Ответов на 0',
+                                'Доля ответов, за которые не начислены баллы'
+                            )}
                         </TableCell>
                         <TableCell>
-                            {renderSortLabel('maxScoreAnswersPercent', 'Ответов на максимум')}
+                            {renderHeader(
+                                'maxScoreAnswersPercent',
+                                'Ответов на максимум',
+                                'Доля ответов, за которые начислен максимум баллов'
+                            )}
                         </TableCell>
                     </TableRow>
                 </TableHead>
@@ -126,33 +146,45 @@ export const QuestionsStatsTable = ({questionStats}: QuestionsStatsTableProps) =
                                 <Typography variant="body2" fontWeight={500}>
                                     {question.name}
                                 </Typography>
-                                {question.description && (
-                                    <Typography variant="caption" color="text.secondary">
-                                        {question.description}
-                                    </Typography>
-                                )}
-                            </TableCell>
-                            <TableCell align="right">{formatNumber(question.maxScore)}</TableCell>
-                            <TableCell>
-                                {renderScoreCell(question.averageScore, question.averageScorePercent)}
                             </TableCell>
                             <TableCell>
-                                {renderScoreCell(question.medianScore, question.medianScorePercent)}
+                                <ScoreBar
+                                    value={question.averageScore}
+                                    percent={question.averageScorePercent}
+                                    maxValue={question.maxScore}
+                                    width={250}
+                                />
+                            </TableCell>
+                            <TableCell>
+                                <ScoreBar
+                                    value={question.medianScore}
+                                    percent={question.medianScorePercent}
+                                    maxValue={question.maxScore}
+                                    width={250}
+                                />
                             </TableCell>
                             <TableCell align="right">
                                 {formatNumber(question.averageHintsUsedCount)}
                             </TableCell>
                             <TableCell>
-                                <PercentBar value={question.zeroScoreAnswersPercent} color="error"/>
+                                <ScoreBar
+                                    percent={question.zeroScoreAnswersPercent}
+                                    color="error"
+                                    width={150}
+                                />
                             </TableCell>
                             <TableCell>
-                                <PercentBar value={question.maxScoreAnswersPercent} color="success"/>
+                                <ScoreBar
+                                    percent={question.maxScoreAnswersPercent}
+                                    color="success"
+                                    width={150}
+                                />
                             </TableCell>
                         </TableRow>
                     ))}
                     {visibleQuestionStats.length === 0 && (
                         <TableRow>
-                            <TableCell colSpan={8} align="center" sx={{py: 4}}>
+                            <TableCell colSpan={7} align="center" sx={{py: 4}}>
                                 <Typography color="text.secondary">
                                     Статистика по вопросам появится после первых ответов
                                 </Typography>

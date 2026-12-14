@@ -4,7 +4,7 @@
  * OpenAPI definition
  * OpenAPI spec version: v0
  */
-import type { ShortQuizResponseStatus } from './shortQuizResponseStatus';
+import type {ShortQuizResponseStatus} from './shortQuizResponseStatus';
 
 export interface ShortQuizResponse {
   allowAnonymous: boolean;
@@ -17,6 +17,7 @@ export interface ShortQuizResponse {
      * @nullable
      */
   maxAttempts?: number | null;
+  maxTotalScore: number;
   /**
      * @minLength 0
      * @maxLength 255

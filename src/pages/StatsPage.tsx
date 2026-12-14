@@ -1,12 +1,9 @@
-import {type ReactNode, useState} from 'react';
-import {Alert, Box, Button, Grid, Paper, Skeleton, Stack, Tab, Tabs, Typography} from '@mui/material';
+import {useMemo, useState} from 'react';
+import {Alert, Box, Button, Divider, Grid, Paper, Skeleton, Stack, Tab, Tabs, Typography} from '@mui/material';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import GroupsIcon from '@mui/icons-material/Groups';
-import InsightsIcon from '@mui/icons-material/Insights';
-import ReplayIcon from '@mui/icons-material/Replay';
-import TimelineIcon from '@mui/icons-material/Timeline';
 import {useNavigate, useParams} from 'react-router';
-import {useGetQuiz, useGetQuizStats} from '../api/generated';
+import {useGetQuizShort, useGetQuizStats} from '../api/generated';
 import type {QuizUserStatsDto} from '../api/generated/model';
 import QuizStatus from '../components/QuizStatus.tsx';
 import {QuestionsStatsTable} from '../components/stats/QuestionsStatsTable.tsx';
@@ -16,24 +13,20 @@ import {formatNumber} from '../utils/format.ts';
 
 type StatsTab = 'users' | 'questions';
 
-interface SummaryCardProps {
-    icon: ReactNode;
+interface MetricProps {
     label: string;
     value: string;
 }
 
-const SummaryCard = ({icon, label, value}: SummaryCardProps) => (
-    <Paper variant="outlined" sx={{p: 2.5, height: '100%', display: 'flex', alignItems: 'center', gap: 2}}>
-        {icon}
-        <Box>
-            <Typography variant="body2" color="text.secondary">
-                {label}
-            </Typography>
-            <Typography variant="h5" fontWeight={700}>
-                {value}
-            </Typography>
-        </Box>
-    </Paper>
+const Metric = ({label, value}: MetricProps) => (
+    <Grid size={{xs: 6, md: 3}}>
+        <Typography variant="h6" fontWeight={700} lineHeight={1.2}>
+            {value}
+        </Typography>
+        <Typography variant="caption" color="text.secondary">
+            {label}
+        </Typography>
+    </Grid>
 );
 
 export const StatsPage = () => {
@@ -47,7 +40,7 @@ export const StatsPage = () => {
     const [activeTab, setActiveTab] = useState<StatsTab>('users');
     const [selectedUser, setSelectedUser] = useState<QuizUserStatsDto | null>(null);
 
-    const {data: quiz} = useGetQuiz(id);
+    const {data: quiz} = useGetQuizShort(id);
     const {data: stats, isLoading, isError} = useGetQuizStats(id, {
         query: {
             refetchInterval: 2000,
@@ -55,11 +48,19 @@ export const StatsPage = () => {
         }
     });
 
+    const maxScoresByQuestionName = useMemo(() => {
+        const maxScores = new Map<string, number>();
+        stats?.questionStats.forEach((question) => {
+            maxScores.set(question.name, question.maxScore);
+        });
+        return maxScores;
+    }, [stats]);
+
     if (isLoading && !stats) {
         return (
             <Box sx={{py: 4}}>
                 <Skeleton variant="text" width="40%" height={48}/>
-                <Skeleton variant="rounded" height={96} sx={{mt: 3}}/>
+                <Skeleton variant="rounded" height={110} sx={{mt: 3}}/>
                 <Skeleton variant="rounded" height={320} sx={{mt: 3}}/>
             </Box>
         );
@@ -79,6 +80,7 @@ export const StatsPage = () => {
     const userStats = stats.userStats ?? [];
     const questionStats = stats.questionStats ?? [];
     const overallStats = stats.overallStats;
+    const attemptsLimit = quiz?.maxAttempts ? String(quiz.maxAttempts) : 'Не ограничен';
 
     return (
         <Box sx={{pb: 6}}>
@@ -104,36 +106,47 @@ export const StatsPage = () => {
                 </Typography>
             )}
 
-            <Grid container spacing={2} sx={{mt: 1, mb: 4}}>
-                <Grid size={{xs: 12, sm: 6, md: 3}}>
-                    <SummaryCard
-                        icon={<GroupsIcon color="primary" sx={{fontSize: 32}}/>}
-                        label="Участников"
-                        value={String(userStats.length)}
-                    />
-                </Grid>
-                <Grid size={{xs: 12, sm: 6, md: 3}}>
-                    <SummaryCard
-                        icon={<ReplayIcon color="primary" sx={{fontSize: 32}}/>}
-                        label="Попыток"
-                        value={String(overallStats.submissionsCount)}
-                    />
-                </Grid>
-                <Grid size={{xs: 12, sm: 6, md: 3}}>
-                    <SummaryCard
-                        icon={<InsightsIcon color="primary" sx={{fontSize: 32}}/>}
-                        label="В среднем на участника"
-                        value={formatNumber(overallStats.averageSubmissionsPerUser)}
-                    />
-                </Grid>
-                <Grid size={{xs: 12, sm: 6, md: 3}}>
-                    <SummaryCard
-                        icon={<TimelineIcon color="primary" sx={{fontSize: 32}}/>}
-                        label="Медиана попыток"
-                        value={formatNumber(overallStats.medianSubmissionsPerUser)}
-                    />
-                </Grid>
-            </Grid>
+            <Paper variant="outlined" sx={{p: 3, my: 3}}>
+                <Stack
+                    direction={{xs: 'column', md: 'row'}}
+                    spacing={3}
+                    divider={<Divider flexItem/>}
+                    alignItems={{xs: 'flex-start', md: 'center'}}
+                >
+                    <Stack direction="row" spacing={2} alignItems="center" sx={{minWidth: 190}}>
+                        <GroupsIcon color="primary" sx={{fontSize: 40}}/>
+                        <Box>
+                            <Typography variant="h4" fontWeight={700} lineHeight={1.1}>
+                                {userStats.length}
+                            </Typography>
+                            <Typography variant="body2" color="text.secondary">
+                                Участников
+                            </Typography>
+                        </Box>
+                    </Stack>
+
+                    <Box sx={{flexGrow: 1}}>
+                        <Typography variant="overline" color="text.secondary">
+                            Попытки
+                        </Typography>
+                        <Grid container spacing={2}>
+                            <Metric
+                                label="Всего"
+                                value={String(overallStats.submissionsCount)}
+                            />
+                            <Metric
+                                label="В среднем на участника"
+                                value={formatNumber(overallStats.averageSubmissionsPerUser)}
+                            />
+                            <Metric
+                                label="Медиана на участника"
+                                value={formatNumber(overallStats.medianSubmissionsPerUser)}
+                            />
+                            <Metric label="Лимит на участника" value={attemptsLimit}/>
+                        </Grid>
+                    </Box>
+                </Stack>
+            </Paper>
 
             <Tabs value={activeTab} onChange={(_, value: StatsTab) => setActiveTab(value)} sx={{mb: 2}}>
                 <Tab value="users" label={`Участники (${userStats.length})`}/>
@@ -141,13 +154,19 @@ export const StatsPage = () => {
             </Tabs>
 
             {activeTab === 'users' && (
-                <UsersStatsTable userStats={userStats} onSelectUser={setSelectedUser}/>
+                <UsersStatsTable
+                    userStats={userStats}
+                    maxTotalScore={quiz?.maxTotalScore}
+                    onSelectUser={setSelectedUser}
+                />
             )}
             {activeTab === 'questions' && <QuestionsStatsTable questionStats={questionStats}/>}
 
             <UserSubmissionsDialog
                 quizId={id}
                 user={selectedUser}
+                maxTotalScore={quiz?.maxTotalScore}
+                maxScoresByQuestionName={maxScoresByQuestionName}
                 open={Boolean(selectedUser)}
                 onClose={() => setSelectedUser(null)}
             />

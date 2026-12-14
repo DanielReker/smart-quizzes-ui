@@ -20,6 +20,7 @@ import CancelIcon from '@mui/icons-material/Cancel';
 import LightbulbIcon from '@mui/icons-material/Lightbulb';
 import LightbulbOutlinedIcon from '@mui/icons-material/LightbulbOutlined';
 import type {AnswerResponseObjectVariant} from '../../api/generated/model';
+import {formatScore} from '../../utils/format.ts';
 
 export interface AnswerValueState {
     selectedChoiceId?: string | null;
@@ -34,6 +35,7 @@ interface SubmissionAnswerCardProps {
     onChange: (newValue: AnswerValueState) => void;
     isBlocked: boolean;
     submissionStatus?: string;
+    maxScore?: number | null;
     onRevealHint: (answerId: string, penalty: number, remainingCount: number) => void;
     isRevealingHint: boolean;
 }
@@ -45,6 +47,7 @@ export const SubmissionAnswerCard = ({
     onChange,
     isBlocked,
     submissionStatus,
+    maxScore,
     onRevealHint,
     isRevealingHint,
 }: SubmissionAnswerCardProps) => {
@@ -71,7 +74,7 @@ export const SubmissionAnswerCard = ({
                     <Stack direction="row" spacing={1} alignItems="center">
                         {isAnswerScored && (
                             <Chip
-                                label={`Балл: ${answer.score ?? 0}`}
+                                label={`Балл: ${formatScore(answer.score ?? 0, maxScore)}`}
                                 color={(answer.score ?? 0) > 0 ? 'success' : 'default'}
                                 size="small"
                                 variant="filled"

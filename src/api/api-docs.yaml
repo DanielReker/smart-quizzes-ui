@@ -1564,6 +1564,8 @@ components:
             - "null"
           format: int32
           minimum: 1
+        maxTotalScore:
+          type: number
         name:
           type: string
           maxLength: 255
@@ -1586,6 +1588,7 @@ components:
         - allowAnonymous
         - createdDate
         - id
+        - maxTotalScore
         - name
         - numberOfQuestions
         - status

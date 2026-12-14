@@ -25,17 +25,26 @@ import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import {useNavigate} from 'react-router';
 import {useGetUserSubmissions} from '../../api/generated';
 import type {QuizUserStatsDto, SubmissionResponse} from '../../api/generated/model';
-import {formatDateTime, formatFullName, formatNumber, pluralize} from '../../utils/format.ts';
+import {formatDateTime, formatFullName, formatNumber, formatScore, pluralize} from '../../utils/format.ts';
 import {SubmissionStatusChip} from './SubmissionStatusChip.tsx';
 
 interface UserSubmissionsDialogProps {
     quizId: string;
     user: QuizUserStatsDto | null;
+    maxTotalScore?: number | null;
+    maxScoresByQuestionName?: Map<string, number>;
     open: boolean;
     onClose: () => void;
 }
 
-export const UserSubmissionsDialog = ({quizId, user, open, onClose}: UserSubmissionsDialogProps) => {
+export const UserSubmissionsDialog = ({
+    quizId,
+    user,
+    maxTotalScore,
+    maxScoresByQuestionName,
+    open,
+    onClose
+}: UserSubmissionsDialogProps) => {
     const navigate = useNavigate();
     const userId = user?.userId ?? '';
 
@@ -96,7 +105,7 @@ export const UserSubmissionsDialog = ({quizId, user, open, onClose}: UserSubmiss
                         <Chip
                             size="small"
                             color={isBest ? 'warning' : 'default'}
-                            label={`Балл: ${formatNumber(submission.score)}`}
+                            label={`Балл: ${formatScore(submission.score, maxTotalScore)}`}
                         />
                     )}
                     <Button
@@ -122,7 +131,10 @@ export const UserSubmissionsDialog = ({quizId, user, open, onClose}: UserSubmiss
                                 <TableCell align="right">
                                     {answer.score === null || answer.score === undefined
                                         ? '—'
-                                        : formatNumber(answer.score)}
+                                        : formatScore(
+                                            answer.score,
+                                            maxScoresByQuestionName?.get(answer.questionName)
+                                        )}
                                 </TableCell>
                             </TableRow>
                         ))}
@@ -164,11 +176,11 @@ export const UserSubmissionsDialog = ({quizId, user, open, onClose}: UserSubmiss
                             variant="outlined"
                             label={`${user.attemptsCount} ${pluralize(user.attemptsCount, ['попытка', 'попытки', 'попыток'])}`}
                         />
-                        <Chip size="small" variant="outlined" label={`Балл: ${formatNumber(user.totalScore)}`}/>
+                        <Chip size="small" variant="outlined" label={`Балл: ${formatScore(user.totalScore, maxTotalScore)}`}/>
                         <Chip
                             size="small"
                             variant="outlined"
-                            label={`Подсказок: ${formatNumber(user.hintsUsedCount, 0)}`}
+                            label={`Использовано подсказок: ${formatNumber(user.hintsUsedCount, 0)}`}
                         />
                     </Stack>
                 )}
