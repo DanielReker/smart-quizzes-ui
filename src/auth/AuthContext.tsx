@@ -1,4 +1,5 @@
 import {createContext, useContext} from "react";
+import type {FullNameDto} from "../api/generated/model";
 
 export interface AuthContextType {
     isAuthenticated: boolean;
@@ -8,7 +9,7 @@ export interface AuthContextType {
     userId: string | null;
     userLogin: string | null;
     logout: () => void;
-    register: (login: string, password: string) => Promise<void>;
+    register: (login: string, password: string, fullName: FullNameDto) => Promise<void>;
     login: (login: string, password: string) => Promise<void>;
 }
 

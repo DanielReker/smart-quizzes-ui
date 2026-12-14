@@ -9,6 +9,7 @@ import {
 } from "../api/generated";
 import {AuthContext} from "./AuthContext.tsx";
 import {useQueryClient} from "@tanstack/react-query";
+import type {FullNameDto} from "../api/generated/model";
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const [token, setToken] = useState<string | null>(localStorage.getItem('quiz_token'));
@@ -63,8 +64,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         }
     };
 
-    const register = async (login: string, password: string) => {
-        await updateCredentials({data: {newPassword: password, newLogin: login}})
+    const register = async (login: string, password: string, fullName: FullNameDto) => {
+        await updateCredentials({data: {newPassword: password, newLogin: login, fullName}})
         await queryClient.invalidateQueries({queryKey: getGetUserMeQueryKey()})
      }
 

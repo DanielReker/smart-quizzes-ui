@@ -1,4 +1,4 @@
-import {useState} from 'react';
+import {useMemo, useState} from 'react';
 import {
     Alert,
     Box,
@@ -19,7 +19,9 @@ import TimerIcon from '@mui/icons-material/Timer';
 import RepeatIcon from '@mui/icons-material/Repeat';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import {useNavigate, useParams} from 'react-router';
-import {useCreateSubmission, useGetQuizShort} from '../api/generated';
+import {useCreateSubmission, useGetQuizShort, useGetUserSubmissions} from '../api/generated';
+import {useAuth} from '../auth/AuthContext.tsx';
+import {QuizAttemptsList} from '../components/QuizAttemptsList.tsx';
 import QuizStatus from '../components/QuizStatus.tsx';
 import {formatHumanDuration, parseIsoDuration} from '../utils/duration.ts';
 
@@ -44,6 +46,27 @@ export const TakeQuizPage = () => {
 
     const { data: quiz, isLoading, error } = useGetQuizShort(id);
     const { mutateAsync: startSubmission, isPending: isStarting } = useCreateSubmission();
+
+    const { userId } = useAuth();
+    const { data: submissionsData } = useGetUserSubmissions(
+        { userId: userId ?? '', quizId: id },
+        { query: { enabled: Boolean(userId) } }
+    );
+
+    const attempts = useMemo(() => {
+        const chronological = [...(submissionsData?.submissions ?? [])].sort(
+            (a, b) => new Date(a.startedAt).getTime() - new Date(b.startedAt).getTime()
+        );
+
+        return chronological
+            .map((submission, index) => ({ submission, number: index + 1 }))
+            .reverse();
+    }, [submissionsData]);
+
+    const attemptsUsed = submissionsData?.submissions.length ?? 0;
+    const maxAttempts = quiz?.maxAttempts ?? null;
+    const remainingAttempts = maxAttempts === null ? null : Math.max(0, maxAttempts - attemptsUsed);
+    const hasAttemptsLeft = remainingAttempts === null || remainingAttempts > 0;
 
     const handleStartAttempt = async () => {
         try {
@@ -125,6 +148,14 @@ export const TakeQuizPage = () => {
                         </Button>
                     </Stack>
                 </Card>
+
+                {userId && (
+                    <QuizAttemptsList
+                        attempts={attempts}
+                        bestSubmissionId={submissionsData?.bestSubmissionId}
+                        hasAttemptsLeft={hasAttemptsLeft}
+                    />
+                )}
             </Container>
         );
     }
@@ -202,10 +233,12 @@ export const TakeQuizPage = () => {
                             >
                                 <RepeatIcon color="primary" sx={{ fontSize: 32, mb: 1 }} />
                                 <Typography variant="body2" color="text.secondary">
-                                    Количество попыток
+                                    {maxAttempts ? 'Осталось попыток' : 'Количество попыток'}
                                 </Typography>
                                 <Typography variant="h6" fontWeight={600}>
-                                    {quiz.maxAttempts ? quiz.maxAttempts : 'Не ограничено'}
+                                    {maxAttempts
+                                        ? `${remainingAttempts} из ${maxAttempts}`
+                                        : 'Не ограничено'}
                                 </Typography>
                             </Paper>
                         </Grid>
@@ -226,11 +259,23 @@ export const TakeQuizPage = () => {
                             onClick={handleStartAttempt}
                             sx={{ px: 5, py: 1.8, fontSize: '1.1rem', borderRadius: 2 }}
                         >
-                            {isStarting ? 'Создание попытки...' : 'Начать попытку'}
+                            {isStarting
+                                ? 'Создание попытки...'
+                                : hasAttemptsLeft
+                                    ? 'Начать попытку'
+                                    : 'Попытки закончились'}
                         </Button>
                     </Box>
                 </CardContent>
             </Card>
+
+            {userId && (
+                <QuizAttemptsList
+                    attempts={attempts}
+                    bestSubmissionId={submissionsData?.bestSubmissionId}
+                    hasAttemptsLeft={hasAttemptsLeft}
+                />
+            )}
 
             <Snackbar
                 open={notification.open}

@@ -4,10 +4,12 @@
  * OpenAPI definition
  * OpenAPI spec version: v0
  */
+import type {FullNameDto} from './fullNameDto';
 
 export interface ChangeCredentialsRequest {
   /** @nullable */
   currentPassword?: string | null;
+  fullName?: FullNameDto;
   /**
      * @nullable
      * @pattern ^[a-zA-Z0-9._-]{5,30}$

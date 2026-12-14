@@ -5,8 +5,7 @@
  * OpenAPI spec version: v0
  */
 
-export interface QuestionStatsDto {
-  answerCount: number;
-  dtype: string;
-  questionId: string;
-}
+export type GetUserSubmissionsParams = {
+  userId: string;
+  quizId: string;
+};

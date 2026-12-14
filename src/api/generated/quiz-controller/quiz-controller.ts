@@ -4,40 +4,37 @@
  * OpenAPI definition
  * OpenAPI spec version: v0
  */
-import {
-  useMutation,
-  useQuery
-} from '@tanstack/react-query';
 import type {
-  DataTag,
-  DefinedInitialDataOptions,
-  DefinedUseQueryResult,
-  MutationFunction,
-  QueryClient,
-  QueryFunction,
-  QueryKey,
-  UndefinedInitialDataOptions,
-  UseMutationOptions,
-  UseMutationResult,
-  UseQueryOptions,
-  UseQueryResult
+    DataTag,
+    DefinedInitialDataOptions,
+    DefinedUseQueryResult,
+    MutationFunction,
+    QueryClient,
+    QueryFunction,
+    QueryKey,
+    UndefinedInitialDataOptions,
+    UseMutationOptions,
+    UseMutationResult,
+    UseQueryOptions,
+    UseQueryResult
 } from '@tanstack/react-query';
+import {useMutation, useQuery} from '@tanstack/react-query';
 
 import type {
-  AiGenerateQuestionsRequest,
-  ErrorDto,
-  GetUserQuizzesParams,
-  QuizCreateRequest,
-  QuizQuestionsUpsertRequest,
-  QuizResponse,
-  QuizUpdateRequest,
-  QuizzesResponse,
-  ShortQuizResponse,
-  StatsResponse,
-  SubmissionResponse
+    AiGenerateQuestionsRequest,
+    ErrorDto,
+    GetUserQuizzesParams,
+    QuizCreateRequest,
+    QuizQuestionsUpsertRequest,
+    QuizResponse,
+    QuizStatsResponse,
+    QuizUpdateRequest,
+    QuizzesResponse,
+    ShortQuizResponse,
+    SubmissionResponse
 } from '../model';
 
-import { customInstance } from '../../axios';
+import {customInstance} from '../../axios';
 
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
@@ -680,13 +677,13 @@ export function useGetQuizShort<TData = Awaited<ReturnType<typeof getQuizShort>>
 
 
 
-export const getStats = (
+export const getQuizStats = (
     quizId: string,
  options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
 ) => {
 
 
-      return customInstance<StatsResponse>(
+      return customInstance<QuizStatsResponse>(
       {url: `/quizzes/${quizId}/stats`, method: 'GET', signal
     },
       options);
@@ -695,65 +692,65 @@ export const getStats = (
 
 
 
-export const getGetStatsQueryKey = (quizId: string,) => {
+export const getGetQuizStatsQueryKey = (quizId: string,) => {
     return [
     `/quizzes/${quizId}/stats`
     ] as const;
     }
 
 
-export const getGetStatsQueryOptions = <TData = Awaited<ReturnType<typeof getStats>>, TError = ErrorDto>(quizId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getStats>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+export const getGetQuizStatsQueryOptions = <TData = Awaited<ReturnType<typeof getQuizStats>>, TError = ErrorDto>(quizId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getQuizStats>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getGetStatsQueryKey(quizId);
+  const queryKey =  queryOptions?.queryKey ?? getGetQuizStatsQueryKey(quizId);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getStats>>> = ({ signal }) => getStats(quizId, requestOptions, signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getQuizStats>>> = ({ signal }) => getQuizStats(quizId, requestOptions, signal);
 
 
 
 
 
-   return  { queryKey, queryFn, enabled: quizId !== null && quizId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getStats>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: quizId !== null && quizId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getQuizStats>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type GetStatsQueryResult = NonNullable<Awaited<ReturnType<typeof getStats>>>
-export type GetStatsQueryError = ErrorDto
+export type GetQuizStatsQueryResult = NonNullable<Awaited<ReturnType<typeof getQuizStats>>>
+export type GetQuizStatsQueryError = ErrorDto
 
 
-export function useGetStats<TData = Awaited<ReturnType<typeof getStats>>, TError = ErrorDto>(
- quizId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getStats>>, TError, TData>> & Pick<
+export function useGetQuizStats<TData = Awaited<ReturnType<typeof getQuizStats>>, TError = ErrorDto>(
+ quizId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getQuizStats>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getStats>>,
+          Awaited<ReturnType<typeof getQuizStats>>,
           TError,
-          Awaited<ReturnType<typeof getStats>>
+          Awaited<ReturnType<typeof getQuizStats>>
         > , 'initialData'
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetStats<TData = Awaited<ReturnType<typeof getStats>>, TError = ErrorDto>(
- quizId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getStats>>, TError, TData>> & Pick<
+export function useGetQuizStats<TData = Awaited<ReturnType<typeof getQuizStats>>, TError = ErrorDto>(
+ quizId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getQuizStats>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getStats>>,
+          Awaited<ReturnType<typeof getQuizStats>>,
           TError,
-          Awaited<ReturnType<typeof getStats>>
+          Awaited<ReturnType<typeof getQuizStats>>
         > , 'initialData'
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetStats<TData = Awaited<ReturnType<typeof getStats>>, TError = ErrorDto>(
- quizId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getStats>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+export function useGetQuizStats<TData = Awaited<ReturnType<typeof getQuizStats>>, TError = ErrorDto>(
+ quizId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getQuizStats>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetStats<TData = Awaited<ReturnType<typeof getStats>>, TError = ErrorDto>(
- quizId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getStats>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+export function useGetQuizStats<TData = Awaited<ReturnType<typeof getQuizStats>>, TError = ErrorDto>(
+ quizId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getQuizStats>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getGetStatsQueryOptions(quizId,options)
+  const queryOptions = getGetQuizStatsQueryOptions(quizId,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

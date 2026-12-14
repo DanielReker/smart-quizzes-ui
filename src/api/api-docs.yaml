@@ -428,7 +428,7 @@ paths:
         - quiz-controller
   /quizzes/{quizId}/stats:
     get:
-      operationId: getStats
+      operationId: getQuizStats
       parameters:
         - in: path
           name: quizId
@@ -441,7 +441,7 @@ paths:
           content:
             '*/*':
               schema:
-                $ref: "#/components/schemas/StatsResponse"
+                $ref: "#/components/schemas/QuizStatsResponse"
           description: OK
         "400":
           content:
@@ -516,6 +516,57 @@ paths:
         - bearer-key: []
       tags:
         - quiz-controller
+  /submissions:
+    get:
+      operationId: getUserSubmissions
+      parameters:
+        - in: query
+          name: userId
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - in: query
+          name: quizId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/SubmissionsResponse"
+          description: OK
+        "400":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ErrorDto"
+          description: Bad Request
+        "401":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ErrorDto"
+          description: Unauthorized
+        "404":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ErrorDto"
+          description: Not Found
+        "409":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ErrorDto"
+          description: Conflict
+      security:
+        - bearer-key: []
+      tags:
+        - submission-controller
   /submissions/{submissionId}:
     get:
       operationId: getSubmission
@@ -1051,6 +1102,8 @@ components:
           type:
             - string
             - "null"
+        fullName:
+          $ref: "#/components/schemas/FullNameDto"
         newLogin:
           type:
             - string
@@ -1083,20 +1136,6 @@ components:
       required:
         - name
         - position
-    ChoiceStatsDto:
-      type: object
-      properties:
-        count:
-          type: integer
-          format: int64
-          minimum: 0
-        id:
-          type:
-            - string
-            - "null"
-          format: uuid
-      required:
-        - count
     ErrorDto:
       type: object
       properties:
@@ -1104,6 +1143,26 @@ components:
           type: string
       required:
         - message
+    FullNameDto:
+      type: object
+      properties:
+        firstName:
+          type: string
+          maxLength: 255
+          minLength: 0
+        lastName:
+          type: string
+          maxLength: 255
+          minLength: 0
+        patronymic:
+          type:
+            - string
+            - "null"
+          maxLength: 255
+          minLength: 0
+      required:
+        - firstName
+        - lastName
     HintDto:
       type: object
       properties:
@@ -1181,19 +1240,6 @@ components:
         - name
         - position
         - possibleChoices
-    MultiChoiceQuestionStatsDto:
-      allOf:
-        - $ref: "#/components/schemas/QuestionStatsDto"
-        - type: object
-          properties:
-            choiceStats:
-              type: array
-              items:
-                $ref: "#/components/schemas/ChoiceStatsDto"
-      required:
-        - answerCount
-        - choiceStats
-        - questionId
     QuestionDto:
       type: object
       discriminator:
@@ -1240,32 +1286,6 @@ components:
         - $ref: "#/components/schemas/MultiChoiceQuestionDto"
         - $ref: "#/components/schemas/SingleChoiceQuestionDto"
         - $ref: "#/components/schemas/TextQuestionDto"
-    QuestionStatsDto:
-      type: object
-      discriminator:
-        mapping:
-          multi-choice: "#/components/schemas/MultiChoiceQuestionStatsDto"
-          single-choice: "#/components/schemas/SingleChoiceQuestionStatsDto"
-          text: "#/components/schemas/TextQuestionStatsDto"
-        propertyName: dtype
-      properties:
-        answerCount:
-          type: integer
-          format: int64
-        dtype:
-          type: string
-        questionId:
-          type: string
-          format: uuid
-      required:
-        - answerCount
-        - dtype
-        - questionId
-    QuestionStatsDtoVariant:
-      oneOf:
-        - $ref: "#/components/schemas/MultiChoiceQuestionStatsDto"
-        - $ref: "#/components/schemas/SingleChoiceQuestionStatsDto"
-        - $ref: "#/components/schemas/TextQuestionStatsDto"
     QuizCreateRequest:
       type: object
       properties:
@@ -1293,6 +1313,68 @@ components:
       required:
         - allowAnonymous
         - name
+    QuizOverallStatsDto:
+      type: object
+      properties:
+        averageSubmissionsPerUser:
+          type:
+            - number
+            - "null"
+        medianSubmissionsPerUser:
+          type:
+            - number
+            - "null"
+        submissionsCount:
+          type: integer
+          format: int64
+      required:
+        - submissionsCount
+    QuizQuestionStatsDto:
+      type: object
+      properties:
+        averageHintsUsedCount:
+          type:
+            - number
+            - "null"
+        averageScore:
+          type:
+            - number
+            - "null"
+        averageScorePercent:
+          type:
+            - number
+            - "null"
+        description:
+          type:
+            - string
+            - "null"
+        maxScore:
+          type: number
+        maxScoreAnswersPercent:
+          type:
+            - number
+            - "null"
+        medianScore:
+          type:
+            - number
+            - "null"
+        medianScorePercent:
+          type:
+            - number
+            - "null"
+        name:
+          type: string
+        questionId:
+          type: string
+          format: uuid
+        zeroScoreAnswersPercent:
+          type:
+            - number
+            - "null"
+      required:
+        - maxScore
+        - name
+        - questionId
     QuizQuestionsUpsertRequest:
       type: object
       properties:
@@ -1351,6 +1433,23 @@ components:
         - name
         - questions
         - status
+    QuizStatsResponse:
+      type: object
+      properties:
+        overallStats:
+          $ref: "#/components/schemas/QuizOverallStatsDto"
+        questionStats:
+          type: array
+          items:
+            $ref: "#/components/schemas/QuizQuestionStatsDto"
+        userStats:
+          type: array
+          items:
+            $ref: "#/components/schemas/QuizUserStatsDto"
+      required:
+        - overallStats
+        - questionStats
+        - userStats
     QuizUpdateRequest:
       type: object
       properties:
@@ -1375,6 +1474,51 @@ components:
             - string
             - "null"
           format: duration
+    QuizUserStatsDto:
+      type: object
+      properties:
+        attemptsCount:
+          type: integer
+          format: int64
+        bestSubmissionId:
+          type:
+            - string
+            - "null"
+          format: uuid
+        fullName:
+          $ref: "#/components/schemas/FullNameDto"
+        hintsUsedCount:
+          type:
+            - integer
+            - "null"
+          format: int64
+        maxScoreAnswersPercent:
+          type:
+            - number
+            - "null"
+        place:
+          type:
+            - integer
+            - "null"
+          format: int32
+        totalScore:
+          type:
+            - number
+            - "null"
+        totalScorePercent:
+          type:
+            - number
+            - "null"
+        userId:
+          type: string
+          format: uuid
+        zeroScoreAnswersPercent:
+          type:
+            - number
+            - "null"
+      required:
+        - attemptsCount
+        - userId
     QuizzesResponse:
       type: object
       properties:
@@ -1491,32 +1635,6 @@ components:
         - name
         - position
         - possibleChoices
-    SingleChoiceQuestionStatsDto:
-      allOf:
-        - $ref: "#/components/schemas/QuestionStatsDto"
-        - type: object
-          properties:
-            choiceStats:
-              type: array
-              items:
-                $ref: "#/components/schemas/ChoiceStatsDto"
-      required:
-        - answerCount
-        - choiceStats
-        - questionId
-    StatsResponse:
-      type: object
-      properties:
-        stats:
-          type: array
-          items:
-            $ref: "#/components/schemas/QuestionStatsDtoVariant"
-        submissionsCount:
-          type: integer
-          format: int64
-      required:
-        - stats
-        - submissionsCount
     SubmissionResponse:
       type: object
       properties:
@@ -1555,6 +1673,20 @@ components:
         - quizId
         - startedAt
         - status
+    SubmissionsResponse:
+      type: object
+      properties:
+        bestSubmissionId:
+          type:
+            - string
+            - "null"
+          format: uuid
+        submissions:
+          type: array
+          items:
+            $ref: "#/components/schemas/SubmissionResponse"
+      required:
+        - submissions
     TextAnswerResponse:
       allOf:
         - $ref: "#/components/schemas/AnswerResponseObject"
@@ -1606,15 +1738,11 @@ components:
         - maxScore
         - name
         - position
-    TextQuestionStatsDto:
-      allOf:
-        - $ref: "#/components/schemas/QuestionStatsDto"
-      required:
-        - answerCount
-        - questionId
     UserResponse:
       type: object
       properties:
+        fullName:
+          $ref: "#/components/schemas/FullNameDto"
         id:
           type: string
           format: uuid

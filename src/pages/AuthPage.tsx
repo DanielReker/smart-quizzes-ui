@@ -1,6 +1,6 @@
 import {useState} from 'react';
 import {type RegisterOptions, useForm} from 'react-hook-form';
-import {Alert, Box, Button, Card, CardContent, Container, Tab, Tabs, TextField, Typography} from '@mui/material';
+import {Alert, Box, Button, Card, CardContent, Container, Grid, Tab, Tabs, TextField, Typography} from '@mui/material';
 import {useAuth} from "../auth/AuthContext.tsx";
 import {useLocation, useNavigate} from "react-router";
 import {isAxiosError} from "axios";
@@ -10,6 +10,9 @@ type AuthMode = 'login' | 'register';
 interface AuthFormValues {
     login: string;
     password: string;
+    lastName: string;
+    firstName: string;
+    patronymic: string;
 }
 
 export const AuthPage = () => {
@@ -24,7 +27,7 @@ export const AuthPage = () => {
     const [isLoading, setIsLoading] = useState(false);
 
     const { register: formRegister, handleSubmit, clearErrors, formState: { errors } } = useForm<AuthFormValues>({
-        defaultValues: { login: '', password: '' }
+        defaultValues: { login: '', password: '', lastName: '', firstName: '', patronymic: '' }
     });
 
     const isRegisterMode = mode === 'register';
@@ -50,12 +53,24 @@ export const AuthPage = () => {
             required: 'Введите пароль'
         };
 
+    const lastNameRules: RegisterOptions<AuthFormValues, 'lastName'> = {
+        required: 'Укажите фамилию'
+    };
+
+    const firstNameRules: RegisterOptions<AuthFormValues, 'firstName'> = {
+        required: 'Укажите имя'
+    };
+
     const onSubmit = async (data: AuthFormValues) => {
         setError(null);
         setIsLoading(true);
         try {
             if (mode === 'register') {
-                await register(data.login, data.password);
+                await register(data.login, data.password, {
+                    lastName: data.lastName.trim(),
+                    firstName: data.firstName.trim(),
+                    patronymic: data.patronymic.trim() || null
+                });
             } else {
                 await login(data.login, data.password);
             }
@@ -121,6 +136,40 @@ export const AuthPage = () => {
                             error={!!errors.password}
                             helperText={errors.password?.message as string}
                         />
+
+                        {isRegisterMode && (
+                            <Grid container spacing={2}>
+                                <Grid size={{xs: 12, sm: 6}}>
+                                    <TextField
+                                        label="Фамилия"
+                                        fullWidth
+                                        margin="normal"
+                                        {...formRegister('lastName', lastNameRules)}
+                                        error={!!errors.lastName}
+                                        helperText={errors.lastName?.message as string}
+                                    />
+                                </Grid>
+                                <Grid size={{xs: 12, sm: 6}}>
+                                    <TextField
+                                        label="Имя"
+                                        fullWidth
+                                        margin="normal"
+                                        {...formRegister('firstName', firstNameRules)}
+                                        error={!!errors.firstName}
+                                        helperText={errors.firstName?.message as string}
+                                    />
+                                </Grid>
+                                <Grid size={{xs: 12}}>
+                                    <TextField
+                                        label="Отчество"
+                                        fullWidth
+                                        margin="normal"
+                                        {...formRegister('patronymic')}
+                                        helperText="Необязательно"
+                                    />
+                                </Grid>
+                            </Grid>
+                        )}
 
                         {error && <Alert severity="error" sx={{ mt: 2 }}>{error}</Alert>}
 

@@ -4,34 +4,33 @@
  * OpenAPI definition
  * OpenAPI spec version: v0
  */
-import {
-  useMutation,
-  useQuery
-} from '@tanstack/react-query';
 import type {
-  DataTag,
-  DefinedInitialDataOptions,
-  DefinedUseQueryResult,
-  MutationFunction,
-  QueryClient,
-  QueryFunction,
-  QueryKey,
-  UndefinedInitialDataOptions,
-  UseMutationOptions,
-  UseMutationResult,
-  UseQueryOptions,
-  UseQueryResult
+    DataTag,
+    DefinedInitialDataOptions,
+    DefinedUseQueryResult,
+    MutationFunction,
+    QueryClient,
+    QueryFunction,
+    QueryKey,
+    UndefinedInitialDataOptions,
+    UseMutationOptions,
+    UseMutationResult,
+    UseQueryOptions,
+    UseQueryResult
 } from '@tanstack/react-query';
+import {useMutation, useQuery} from '@tanstack/react-query';
 
 import type {
-  AnswersSubmitRequest,
-  ErrorDto,
-  HintDto,
-  RevealHintRequest,
-  SubmissionResponse
+    AnswersSubmitRequest,
+    ErrorDto,
+    GetUserSubmissionsParams,
+    HintDto,
+    RevealHintRequest,
+    SubmissionResponse,
+    SubmissionsResponse
 } from '../model';
 
-import { customInstance } from '../../axios';
+import {customInstance} from '../../axios';
 
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
@@ -52,6 +51,92 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getUserSubmissions = (
+    params: GetUserSubmissionsParams,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+
+
+      return customInstance<SubmissionsResponse>(
+      {url: `/submissions`, method: 'GET',
+        params, signal
+    },
+      options);
+    }
+
+
+
+
+export const getGetUserSubmissionsQueryKey = (params?: GetUserSubmissionsParams,) => {
+    return [
+    `/submissions`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetUserSubmissionsQueryOptions = <TData = Awaited<ReturnType<typeof getUserSubmissions>>, TError = ErrorDto>(params: GetUserSubmissionsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserSubmissions>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetUserSubmissionsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getUserSubmissions>>> = ({ signal }) => getUserSubmissions(params, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getUserSubmissions>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetUserSubmissionsQueryResult = NonNullable<Awaited<ReturnType<typeof getUserSubmissions>>>
+export type GetUserSubmissionsQueryError = ErrorDto
+
+
+export function useGetUserSubmissions<TData = Awaited<ReturnType<typeof getUserSubmissions>>, TError = ErrorDto>(
+ params: GetUserSubmissionsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserSubmissions>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getUserSubmissions>>,
+          TError,
+          Awaited<ReturnType<typeof getUserSubmissions>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetUserSubmissions<TData = Awaited<ReturnType<typeof getUserSubmissions>>, TError = ErrorDto>(
+ params: GetUserSubmissionsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserSubmissions>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getUserSubmissions>>,
+          TError,
+          Awaited<ReturnType<typeof getUserSubmissions>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetUserSubmissions<TData = Awaited<ReturnType<typeof getUserSubmissions>>, TError = ErrorDto>(
+ params: GetUserSubmissionsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserSubmissions>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetUserSubmissions<TData = Awaited<ReturnType<typeof getUserSubmissions>>, TError = ErrorDto>(
+ params: GetUserSubmissionsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserSubmissions>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetUserSubmissionsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
 
 export const getSubmission = (
     submissionId: string,
