@@ -18,12 +18,16 @@ import HelpOutlineIcon from '@mui/icons-material/HelpOutline';
 import TimerIcon from '@mui/icons-material/Timer';
 import RepeatIcon from '@mui/icons-material/Repeat';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-import {useNavigate, useParams} from 'react-router';
+import LockIcon from '@mui/icons-material/Lock';
+import LockOpenIcon from '@mui/icons-material/LockOpen';
+import LoginIcon from '@mui/icons-material/Login';
+import {useLocation, useNavigate, useParams} from 'react-router';
 import {useCreateSubmission, useGetQuizShort, useGetUserSubmissions} from '../api/generated';
 import {useAuth} from '../auth/AuthContext.tsx';
 import {QuizAttemptsList} from '../components/QuizAttemptsList.tsx';
 import QuizStatus from '../components/QuizStatus.tsx';
 import {formatHumanDuration, parseIsoDuration} from '../utils/duration.ts';
+import {formatAccessMode} from '../utils/format.ts';
 
 export const TakeQuizPage = () => {
     const { quizId: id } = useParams<{ quizId: string }>();
@@ -47,7 +51,8 @@ export const TakeQuizPage = () => {
     const { data: quiz, isLoading, error } = useGetQuizShort(id);
     const { mutateAsync: startSubmission, isPending: isStarting } = useCreateSubmission();
 
-    const { userId } = useAuth();
+    const location = useLocation();
+    const { userId, isRegistered } = useAuth();
     const { data: submissionsData } = useGetUserSubmissions(
         { userId: userId ?? '', quizId: id },
         { query: { enabled: Boolean(userId) } }
@@ -81,6 +86,10 @@ export const TakeQuizPage = () => {
         }
     };
 
+    const handleAuthClick = () => {
+        navigate('/login', { state: { from: location } });
+    };
+
     if (isLoading) {
         return (
             <Box display="flex" justifyContent="center" alignItems="center" minHeight="50vh">
@@ -99,6 +108,8 @@ export const TakeQuizPage = () => {
             </Container>
         );
     }
+
+    const requiresAuth = !quiz.allowAnonymous && !isRegistered;
 
     if (quiz.status === 'DRAFT') {
         return (
@@ -149,7 +160,7 @@ export const TakeQuizPage = () => {
                     </Stack>
                 </Card>
 
-                {userId && (
+                {userId && !requiresAuth && (
                     <QuizAttemptsList
                         attempts={attempts}
                         bestSubmissionId={submissionsData?.bestSubmissionId}
@@ -196,7 +207,7 @@ export const TakeQuizPage = () => {
                     )}
 
                     <Grid container spacing={2} sx={{ mb: 4 }}>
-                        <Grid size={{ xs: 12, sm: 4 }}>
+                        <Grid size={{ xs: 12, sm: 6 }}>
                             <Paper
                                 variant="outlined"
                                 sx={{ p: 2.5, textAlign: 'center', borderRadius: 2 }}
@@ -211,7 +222,7 @@ export const TakeQuizPage = () => {
                             </Paper>
                         </Grid>
 
-                        <Grid size={{ xs: 12, sm: 4 }}>
+                        <Grid size={{ xs: 12, sm: 6 }}>
                             <Paper
                                 variant="outlined"
                                 sx={{ p: 2.5, textAlign: 'center', borderRadius: 2 }}
@@ -226,7 +237,7 @@ export const TakeQuizPage = () => {
                             </Paper>
                         </Grid>
 
-                        <Grid size={{ xs: 12, sm: 4 }}>
+                        <Grid size={{ xs: 12, sm: 6 }}>
                             <Paper
                                 variant="outlined"
                                 sx={{ p: 2.5, textAlign: 'center', borderRadius: 2 }}
@@ -242,34 +253,77 @@ export const TakeQuizPage = () => {
                                 </Typography>
                             </Paper>
                         </Grid>
+
+                        <Grid size={{ xs: 12, sm: 6 }}>
+                            <Paper
+                                variant="outlined"
+                                sx={{ p: 2.5, textAlign: 'center', borderRadius: 2 }}
+                            >
+                                {quiz.allowAnonymous
+                                    ? <LockOpenIcon color="primary" sx={{ fontSize: 32, mb: 1 }} />
+                                    : <LockIcon color="primary" sx={{ fontSize: 32, mb: 1 }} />}
+                                <Typography variant="body2" color="text.secondary">
+                                    Доступ
+                                </Typography>
+                                <Typography variant="h6" fontWeight={600}>
+                                    {formatAccessMode(quiz.allowAnonymous)}
+                                </Typography>
+                            </Paper>
+                        </Grid>
                     </Grid>
 
-                    <Box sx={{ display: 'flex', justifyContent: 'center', mt: 4 }}>
-                        <Button
-                            variant="contained"
-                            size="large"
-                            startIcon={
-                                isStarting ? (
-                                    <CircularProgress size={22} color="inherit" />
-                                ) : (
-                                    <PlayArrowIcon />
-                                )
-                            }
-                            disabled={isStarting}
-                            onClick={handleStartAttempt}
-                            sx={{ px: 5, py: 1.8, fontSize: '1.1rem', borderRadius: 2 }}
-                        >
-                            {isStarting
-                                ? 'Создание попытки...'
-                                : hasAttemptsLeft
-                                    ? 'Начать попытку'
-                                    : 'Попытки закончились'}
-                        </Button>
-                    </Box>
+                    {requiresAuth ? (
+                        <Stack spacing={2.5} alignItems="center" sx={{ mt: 4 }}>
+                            <Alert
+                                severity="info"
+                                icon={<LockIcon fontSize="inherit" />}
+                                sx={{ maxWidth: 460 }}
+                            >
+                                <Typography variant="subtitle2" fontWeight={600}>
+                                    Тест доступен только авторизованным пользователям
+                                </Typography>
+                                <Typography variant="body2">
+                                    Войдите или зарегистрируйтесь, чтобы начать прохождение.
+                                </Typography>
+                            </Alert>
+                            <Button
+                                variant="contained"
+                                size="large"
+                                startIcon={<LoginIcon />}
+                                onClick={handleAuthClick}
+                                sx={{ px: 5, py: 1.8, fontSize: '1.1rem', borderRadius: 2 }}
+                            >
+                                Войти / Зарегистрироваться
+                            </Button>
+                        </Stack>
+                    ) : (
+                        <Box sx={{ display: 'flex', justifyContent: 'center', mt: 4 }}>
+                            <Button
+                                variant="contained"
+                                size="large"
+                                startIcon={
+                                    isStarting ? (
+                                        <CircularProgress size={22} color="inherit" />
+                                    ) : (
+                                        <PlayArrowIcon />
+                                    )
+                                }
+                                disabled={isStarting || !hasAttemptsLeft}
+                                onClick={handleStartAttempt}
+                                sx={{ px: 5, py: 1.8, fontSize: '1.1rem', borderRadius: 2 }}
+                            >
+                                {isStarting
+                                    ? 'Создание попытки...'
+                                    : hasAttemptsLeft
+                                        ? 'Начать попытку'
+                                        : 'Попытки закончились'}
+                            </Button>
+                        </Box>
+                    )}
                 </CardContent>
             </Card>
 
-            {userId && (
+            {userId && !requiresAuth && (
                 <QuizAttemptsList
                     attempts={attempts}
                     bestSubmissionId={submissionsData?.bestSubmissionId}

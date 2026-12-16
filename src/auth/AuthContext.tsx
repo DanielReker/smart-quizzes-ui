@@ -9,6 +9,7 @@ export interface AuthContextType {
     token: string | null;
     userId: string | null;
     userLogin: string | null;
+    userFullName: string | null;
     logout: () => void;
     register: (login: string, password: string, fullName: FullNameDto) => Promise<void>;
     login: (login: string, password: string) => Promise<void>;

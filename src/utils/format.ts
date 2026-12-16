@@ -55,6 +55,10 @@ export function formatFullName(fullName: FullNameDto | null | undefined): string
         .join(' ');
 }
 
+export function formatAccessMode(allowAnonymous: boolean): string {
+    return allowAnonymous ? 'Без регистрации' : 'Зарегистрированным';
+}
+
 export function pluralize(count: number, forms: [string, string, string]): string {
     const remainder = Math.abs(count) % 100;
     const lastDigit = remainder % 10;

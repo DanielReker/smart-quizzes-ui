@@ -1,13 +1,9 @@
-import {AppBar, Box, Button, Chip, Container, Toolbar, Typography} from '@mui/material';
+import {AppBar, Box, Button, Container, Stack, Toolbar, Typography} from '@mui/material';
 import {useAuth} from "../../auth/AuthContext.tsx";
 import {Link, Outlet, useLocation, useNavigate} from "react-router";
 
-function PersonIcon() {
-    return null;
-}
-
 export const MainLayout = () => {
-    const { isRegistered, userLogin, logout } = useAuth();
+    const { isRegistered, userLogin, userFullName, logout } = useAuth();
     const location = useLocation();
     const navigate = useNavigate();
 
@@ -28,13 +24,18 @@ export const MainLayout = () => {
                     <Box display="flex" gap={2} alignItems="center">
                         {isRegistered ? (
                             <>
-                                <Chip
-                                    icon={<PersonIcon />}
-                                    label={userLogin}
-                                    color="secondary"
-                                    variant="outlined"
-                                    sx={{ color: 'white', borderColor: 'white', '& .MuiChip-icon': { color: 'white' } }}
-                                />
+                                <Stack alignItems="flex-end" sx={{ lineHeight: 1.2 }}>
+                                    <Typography
+                                        variant="body2"
+                                        fontWeight={600}
+                                        sx={{ display: { xs: 'none', sm: 'block' } }}
+                                    >
+                                        {userFullName}
+                                    </Typography>
+                                    <Typography variant="caption" sx={{ opacity: 0.75 }}>
+                                        {userLogin}
+                                    </Typography>
+                                </Stack>
                                 <Button color="inherit" onClick={logout}>Выйти</Button>
                             </>
                         ) : (

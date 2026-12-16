@@ -10,6 +10,7 @@ import {
 import {AuthContext} from "./AuthContext.tsx";
 import {useQueryClient} from "@tanstack/react-query";
 import type {FullNameDto} from "../api/generated/model";
+import {formatFullName} from "../utils/format.ts";
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const [token, setToken] = useState<string | null>(localStorage.getItem('quiz_token'));
@@ -84,7 +85,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             roles: userMe?.roles ?? [],
             isRegistered: userMe?.isRegistered || false,
             userId: userMe?.id || null,
-            userLogin: userMe?.login || null
+            userLogin: userMe?.login || null,
+            userFullName: userMe?.fullName ? formatFullName(userMe.fullName) : null
         }}>
             {children}
         </AuthContext>

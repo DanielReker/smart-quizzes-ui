@@ -11,9 +11,11 @@ import {
     Stack,
     Typography
 } from '@mui/material';
+import LockIcon from '@mui/icons-material/Lock';
+import LockOpenIcon from '@mui/icons-material/LockOpen';
 import type {ShortQuizResponse} from '../api/generated/model';
 import QuizStatus from './QuizStatus.tsx';
-import {formatNumber, pluralize} from '../utils/format.ts';
+import {formatAccessMode, formatNumber, pluralize} from '../utils/format.ts';
 import {formatHumanDuration, parseIsoDuration} from '../utils/duration.ts';
 
 interface QuizSectionProps {
@@ -85,6 +87,7 @@ export const QuizSection = ({title, quizzes, isLoading, isError, emptyText, acti
                         <Paper key={quiz.id} variant="outlined" sx={{mb: 2}}>
                             <ListItem divider alignItems="flex-start">
                                 <ListItemText
+                                    slotProps={{secondary: {component: 'div'}}}
                                     primary={
                                         <Stack direction="row" alignItems="center" spacing={1} useFlexGap flexWrap="wrap">
                                             <Typography variant="subtitle1" fontWeight={600}>
@@ -94,17 +97,18 @@ export const QuizSection = ({title, quizzes, isLoading, isError, emptyText, acti
                                         </Stack>
                                     }
                                     secondary={
-                                        <Stack spacing={1} sx={{mt: 0.5}}>
-                                            {quiz.description && (
-                                                <Typography variant="body2" color="text.secondary">
-                                                    {quiz.description}
-                                                </Typography>
-                                            )}
-                                            <Stack direction="row" spacing={0.75} useFlexGap flexWrap="wrap">
-                                                {getQuizMeta(quiz).map((item) => (
-                                                    <Chip key={item} size="small" variant="outlined" label={item}/>
-                                                ))}
-                                            </Stack>
+                                        <Stack direction="row" spacing={0.75} useFlexGap flexWrap="wrap" sx={{mt: 0.5}}>
+                                            <Chip
+                                                size="small"
+                                                variant="outlined"
+                                                icon={quiz.allowAnonymous ? <LockOpenIcon/> : <LockIcon/>}
+                                                label={formatAccessMode(quiz.allowAnonymous)}
+                                                color={quiz.allowAnonymous ? 'success' : 'default'}
+                                                sx={{'& .MuiChip-icon': {color: 'inherit'}}}
+                                            />
+                                            {getQuizMeta(quiz).map((item) => (
+                                                <Chip key={item} size="small" variant="outlined" label={item}/>
+                                            ))}
                                         </Stack>
                                     }
                                 />
