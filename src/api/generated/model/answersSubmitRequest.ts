@@ -4,7 +4,7 @@
  * OpenAPI definition
  * OpenAPI spec version: v0
  */
-import type {AnswerSubmitRequestVariant} from './answerSubmitRequestVariant';
+import type { AnswerSubmitRequestVariant } from './answerSubmitRequestVariant';
 
 export interface AnswersSubmitRequest {
   /**

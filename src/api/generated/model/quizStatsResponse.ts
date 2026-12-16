@@ -4,9 +4,9 @@
  * OpenAPI definition
  * OpenAPI spec version: v0
  */
-import type {QuizOverallStatsDto} from './quizOverallStatsDto';
-import type {QuizQuestionStatsDto} from './quizQuestionStatsDto';
-import type {QuizUserStatsDto} from './quizUserStatsDto';
+import type { QuizOverallStatsDto } from './quizOverallStatsDto';
+import type { QuizQuestionStatsDto } from './quizQuestionStatsDto';
+import type { QuizUserStatsDto } from './quizUserStatsDto';
 
 export interface QuizStatsResponse {
   overallStats: QuizOverallStatsDto;

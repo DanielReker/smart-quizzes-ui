@@ -4,7 +4,7 @@
  * OpenAPI definition
  * OpenAPI spec version: v0
  */
-import type {ShortQuizResponseStatus} from './shortQuizResponseStatus';
+import type { ShortQuizResponseStatus } from './shortQuizResponseStatus';
 
 export interface ShortQuizResponse {
   allowAnonymous: boolean;

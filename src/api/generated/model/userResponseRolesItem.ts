@@ -10,6 +10,7 @@ export type UserResponseRolesItem = typeof UserResponseRolesItem[keyof typeof Us
 
 export const UserResponseRolesItem = {
   ANONYMOUS: 'ANONYMOUS',
-  REGISTERED: 'REGISTERED',
+  STUDENT: 'STUDENT',
+  TEACHER: 'TEACHER',
   ADMIN: 'ADMIN',
 } as const;

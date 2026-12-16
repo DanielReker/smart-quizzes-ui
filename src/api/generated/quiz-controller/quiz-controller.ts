@@ -4,37 +4,40 @@
  * OpenAPI definition
  * OpenAPI spec version: v0
  */
-import type {
-    DataTag,
-    DefinedInitialDataOptions,
-    DefinedUseQueryResult,
-    MutationFunction,
-    QueryClient,
-    QueryFunction,
-    QueryKey,
-    UndefinedInitialDataOptions,
-    UseMutationOptions,
-    UseMutationResult,
-    UseQueryOptions,
-    UseQueryResult
+import {
+  useMutation,
+  useQuery
 } from '@tanstack/react-query';
-import {useMutation, useQuery} from '@tanstack/react-query';
+import type {
+  DataTag,
+  DefinedInitialDataOptions,
+  DefinedUseQueryResult,
+  MutationFunction,
+  QueryClient,
+  QueryFunction,
+  QueryKey,
+  UndefinedInitialDataOptions,
+  UseMutationOptions,
+  UseMutationResult,
+  UseQueryOptions,
+  UseQueryResult
+} from '@tanstack/react-query';
 
 import type {
-    AiGenerateQuestionsRequest,
-    ErrorDto,
-    GetUserQuizzesParams,
-    QuizCreateRequest,
-    QuizQuestionsUpsertRequest,
-    QuizResponse,
-    QuizStatsResponse,
-    QuizUpdateRequest,
-    QuizzesResponse,
-    ShortQuizResponse,
-    SubmissionResponse
+  AiGenerateQuestionsRequest,
+  ErrorDto,
+  GetUserQuizzesParams,
+  QuizCreateRequest,
+  QuizQuestionsUpsertRequest,
+  QuizResponse,
+  QuizStatsResponse,
+  QuizUpdateRequest,
+  QuizzesResponse,
+  ShortQuizResponse,
+  SubmissionResponse
 } from '../model';
 
-import {customInstance} from '../../axios';
+import { customInstance } from '../../axios';
 
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];

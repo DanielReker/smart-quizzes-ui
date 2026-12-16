@@ -1,23 +1,27 @@
 import {Box, Button, List, ListItem, ListItemText, Paper, Typography} from '@mui/material';
 import {Link} from "react-router";
 import {useGetUserQuizzes} from "../api/generated";
+import {UserResponseRolesItem} from "../api/generated/model";
 import QuizStatus from "../components/QuizStatus.tsx";
 import {useAuth} from "../auth/AuthContext.tsx";
 
 export const HomePage = () => {
-    const { userId } = useAuth();
+    const { userId, roles } = useAuth();
     const { data: myQuizzes } = useGetUserQuizzes(
         { userId: userId! },
         { query: { enabled: !!userId } }
     );
+    const canCreateQuiz = roles.includes(UserResponseRolesItem.ADMIN) || roles.includes(UserResponseRolesItem.TEACHER);
 
     return (
         <div>
             <Typography variant="h4" gutterBottom>Мои тесты</Typography>
 
-            <Button variant="contained" component={Link} to="/create" sx={{ mb: 3 }}>
-                Создать новый тест
-            </Button>
+            {canCreateQuiz && (
+                <Button variant="contained" component={Link} to="/create" sx={{ mb: 3 }}>
+                    Создать новый тест
+                </Button>
+            )}
 
             {myQuizzes?.quizzes?.length === 0 ? (
                 <Typography color="textSecondary">Вы ещё не создавали тесты</Typography>

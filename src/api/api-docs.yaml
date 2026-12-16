@@ -1761,7 +1761,8 @@ components:
             type: string
             enum:
               - ANONYMOUS
-              - REGISTERED
+              - STUDENT
+              - TEACHER
               - ADMIN
       required:
         - id

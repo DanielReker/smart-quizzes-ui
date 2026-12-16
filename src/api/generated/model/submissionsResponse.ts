@@ -4,7 +4,7 @@
  * OpenAPI definition
  * OpenAPI spec version: v0
  */
-import type {SubmissionResponse} from './submissionResponse';
+import type { SubmissionResponse } from './submissionResponse';
 
 export interface SubmissionsResponse {
   /** @nullable */

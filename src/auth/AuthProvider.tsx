@@ -81,6 +81,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             login,
             register,
             isAdmin: userMe?.roles?.includes('ADMIN') || false,
+            roles: userMe?.roles ?? [],
             isRegistered: userMe?.isRegistered || false,
             userId: userMe?.id || null,
             userLogin: userMe?.login || null

@@ -4,7 +4,7 @@
  * OpenAPI definition
  * OpenAPI spec version: v0
  */
-import type {HintDto} from './hintDto';
+import type { HintDto } from './hintDto';
 
 export interface QuestionDto {
   /** @nullable */

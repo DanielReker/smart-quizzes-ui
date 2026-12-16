@@ -4,7 +4,7 @@
  * OpenAPI definition
  * OpenAPI spec version: v0
  */
-import type {FullNameDto} from './fullNameDto';
+import type { FullNameDto } from './fullNameDto';
 
 export interface QuizUserStatsDto {
   attemptsCount: number;

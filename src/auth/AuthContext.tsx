@@ -1,10 +1,11 @@
 import {createContext, useContext} from "react";
-import type {FullNameDto} from "../api/generated/model";
+import type {FullNameDto, UserResponseRolesItem} from "../api/generated/model";
 
 export interface AuthContextType {
     isAuthenticated: boolean;
     isRegistered: boolean;
     isAdmin: boolean;
+    roles: UserResponseRolesItem[];
     token: string | null;
     userId: string | null;
     userLogin: string | null;

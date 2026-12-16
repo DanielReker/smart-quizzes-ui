@@ -4,8 +4,8 @@
  * OpenAPI definition
  * OpenAPI spec version: v0
  */
-import type {FullNameDto} from './fullNameDto';
-import type {UserResponseRolesItem} from './userResponseRolesItem';
+import type { FullNameDto } from './fullNameDto';
+import type { UserResponseRolesItem } from './userResponseRolesItem';
 
 export interface UserResponse {
   fullName?: FullNameDto;
