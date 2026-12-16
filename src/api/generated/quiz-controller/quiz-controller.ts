@@ -26,6 +26,7 @@ import type {
 import type {
   AiGenerateQuestionsRequest,
   ErrorDto,
+  GetSubmittedQuizzesParams,
   GetUserQuizzesParams,
   QuizCreateRequest,
   QuizQuestionsUpsertRequest,
@@ -206,7 +207,93 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       > => {
       return useMutation(getCreateQuizMutationOptions(options), queryClient);
     }
-    export const getQuiz = (
+    export const getSubmittedQuizzes = (
+    params: GetSubmittedQuizzesParams,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+
+
+      return customInstance<QuizzesResponse>(
+      {url: `/quizzes/submitted`, method: 'GET',
+        params, signal
+    },
+      options);
+    }
+
+
+
+
+export const getGetSubmittedQuizzesQueryKey = (params?: GetSubmittedQuizzesParams,) => {
+    return [
+    `/quizzes/submitted`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetSubmittedQuizzesQueryOptions = <TData = Awaited<ReturnType<typeof getSubmittedQuizzes>>, TError = ErrorDto>(params: GetSubmittedQuizzesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSubmittedQuizzes>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetSubmittedQuizzesQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getSubmittedQuizzes>>> = ({ signal }) => getSubmittedQuizzes(params, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getSubmittedQuizzes>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetSubmittedQuizzesQueryResult = NonNullable<Awaited<ReturnType<typeof getSubmittedQuizzes>>>
+export type GetSubmittedQuizzesQueryError = ErrorDto
+
+
+export function useGetSubmittedQuizzes<TData = Awaited<ReturnType<typeof getSubmittedQuizzes>>, TError = ErrorDto>(
+ params: GetSubmittedQuizzesParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSubmittedQuizzes>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getSubmittedQuizzes>>,
+          TError,
+          Awaited<ReturnType<typeof getSubmittedQuizzes>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetSubmittedQuizzes<TData = Awaited<ReturnType<typeof getSubmittedQuizzes>>, TError = ErrorDto>(
+ params: GetSubmittedQuizzesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSubmittedQuizzes>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getSubmittedQuizzes>>,
+          TError,
+          Awaited<ReturnType<typeof getSubmittedQuizzes>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetSubmittedQuizzes<TData = Awaited<ReturnType<typeof getSubmittedQuizzes>>, TError = ErrorDto>(
+ params: GetSubmittedQuizzesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSubmittedQuizzes>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetSubmittedQuizzes<TData = Awaited<ReturnType<typeof getSubmittedQuizzes>>, TError = ErrorDto>(
+ params: GetSubmittedQuizzesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSubmittedQuizzes>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetSubmittedQuizzesQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getQuiz = (
     quizId: string,
  options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
 ) => {

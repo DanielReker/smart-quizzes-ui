@@ -16,6 +16,7 @@ export * from './changeCredentialsRequest';
 export * from './choiceDto';
 export * from './errorDto';
 export * from './fullNameDto';
+export * from './getSubmittedQuizzesParams';
 export * from './getUserQuizzesParams';
 export * from './getUserSubmissionsParams';
 export * from './hintDto';

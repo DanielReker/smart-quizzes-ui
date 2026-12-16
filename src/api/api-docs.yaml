@@ -94,6 +94,51 @@ paths:
         - bearer-key: []
       tags:
         - quiz-controller
+  /quizzes/submitted:
+    get:
+      operationId: getSubmittedQuizzes
+      parameters:
+        - in: query
+          name: userId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/QuizzesResponse"
+          description: OK
+        "400":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ErrorDto"
+          description: Bad Request
+        "401":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ErrorDto"
+          description: Unauthorized
+        "404":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ErrorDto"
+          description: Not Found
+        "409":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ErrorDto"
+          description: Conflict
+      security:
+        - bearer-key: []
+      tags:
+        - quiz-controller
   /quizzes/{quizId}:
     get:
       operationId: getQuiz

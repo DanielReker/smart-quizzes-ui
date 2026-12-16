@@ -1,50 +1,104 @@
-import {Box, Button, List, ListItem, ListItemText, Paper, Typography} from '@mui/material';
-import {Link} from "react-router";
-import {useGetUserQuizzes} from "../api/generated";
-import {UserResponseRolesItem} from "../api/generated/model";
-import QuizStatus from "../components/QuizStatus.tsx";
-import {useAuth} from "../auth/AuthContext.tsx";
+import {Box, Button, Stack} from '@mui/material';
+import AddIcon from '@mui/icons-material/Add';
+import {Link} from 'react-router';
+import {useGetSubmittedQuizzes, useGetUserQuizzes} from '../api/generated';
+import {UserResponseRolesItem} from '../api/generated/model';
+import type {ShortQuizResponse} from '../api/generated/model';
+import {QuizSection} from '../components/QuizSection.tsx';
+import {useAuth} from '../auth/AuthContext.tsx';
 
 export const HomePage = () => {
-    const { userId, roles } = useAuth();
-    const { data: myQuizzes } = useGetUserQuizzes(
-        { userId: userId! },
-        { query: { enabled: !!userId } }
+    const {userId, roles} = useAuth();
+
+    const isQuizAuthor =
+        roles.includes(UserResponseRolesItem.ADMIN) || roles.includes(UserResponseRolesItem.TEACHER);
+
+    const {
+        data: myQuizzes,
+        isLoading: isLoadingMyQuizzes,
+        isError: isErrorMyQuizzes
+    } = useGetUserQuizzes(
+        {userId: userId!},
+        {query: {enabled: !!userId}}
     );
-    const canCreateQuiz = roles.includes(UserResponseRolesItem.ADMIN) || roles.includes(UserResponseRolesItem.TEACHER);
 
-    return (
-        <div>
-            <Typography variant="h4" gutterBottom>Мои тесты</Typography>
+    const {
+        data: submittedQuizzes,
+        isLoading: isLoadingSubmittedQuizzes,
+        isError: isErrorSubmittedQuizzes
+    } = useGetSubmittedQuizzes(
+        {userId: userId!},
+        {query: {enabled: !!userId}}
+    );
 
-            {canCreateQuiz && (
-                <Button variant="contained" component={Link} to="/create" sx={{ mb: 3 }}>
-                    Создать новый тест
+    const renderAuthorActions = (quiz: ShortQuizResponse) => (
+        <>
+            {quiz.status === 'DRAFT' && (
+                <Button size="small" variant="outlined" component={Link} to={`/quizzes/${quiz.id}/edit`}>
+                    Редактировать
                 </Button>
             )}
-
-            {myQuizzes?.quizzes?.length === 0 ? (
-                <Typography color="textSecondary">Вы ещё не создавали тесты</Typography>
-            ) : (
-                <List sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
-                    {myQuizzes?.quizzes?.map((quiz) => (
-                        <Paper key={quiz.id}>
-                            <ListItem divider>
-                                <ListItemText
-                                    primary={<Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-                                        {`${quiz.name || 'Quiz'}`}
-                                        <QuizStatus status={quiz.status}/>
-                                    </Box>}
-                                    secondary={quiz?.description}
-                                />
-                                {quiz?.status === 'DRAFT' && <Button component={Link} to={`/quizzes/${quiz.id}/edit`}>Редактировать</Button>}
-                                {quiz?.status === 'ACTIVE' && <Button component={Link} to={`/quizzes/${quiz.id}`} sx={{ ml: 1 }}>Ответить</Button>}
-                                {(quiz?.status === 'ACTIVE' || quiz?.status === 'FINISHED') && <Button component={Link} to={`/quizzes/${quiz.id}/stats`} sx={{ ml: 1 }}>Статистика</Button>}
-                            </ListItem>
-                        </Paper>
-                    ))}
-                </List>
+            {quiz.status === 'ACTIVE' && (
+                <Button size="small" variant="outlined" component={Link} to={`/quizzes/${quiz.id}`}>
+                    Ответить
+                </Button>
             )}
-        </div>
+            {(quiz.status === 'ACTIVE' || quiz.status === 'FINISHED') && (
+                <Button size="small" variant="outlined" component={Link} to={`/quizzes/${quiz.id}/stats`}>
+                    Статистика
+                </Button>
+            )}
+        </>
+    );
+
+    const renderSubmittedActions = (quiz: ShortQuizResponse) => {
+        if (quiz.status === 'ACTIVE') {
+            return (
+                <Button size="small" variant="outlined" component={Link} to={`/quizzes/${quiz.id}`}>
+                    Пройти заново
+                </Button>
+            );
+        }
+
+        if (quiz.status === 'FINISHED') {
+            return (
+                <Button size="small" variant="outlined" component={Link} to={`/quizzes/${quiz.id}`}>
+                    Мои попытки
+                </Button>
+            );
+        }
+
+        return null;
+    };
+
+    return (
+        <Box sx={{pb: 6}}>
+            <Stack spacing={6}>
+                {isQuizAuthor && (
+                    <QuizSection
+                        title="Мои тесты"
+                        quizzes={myQuizzes?.quizzes ?? []}
+                        isLoading={isLoadingMyQuizzes}
+                        isError={isErrorMyQuizzes}
+                        emptyText="Вы ещё не создавали тесты"
+                        action={
+                            <Button variant="contained" startIcon={<AddIcon/>} component={Link} to="/create">
+                                Создать новый тест
+                            </Button>
+                        }
+                        renderActions={renderAuthorActions}
+                    />
+                )}
+
+                <QuizSection
+                    title="Пройденные тесты"
+                    quizzes={submittedQuizzes?.quizzes ?? []}
+                    isLoading={isLoadingSubmittedQuizzes}
+                    isError={isErrorSubmittedQuizzes}
+                    emptyText="Вы ещё не проходили ни одного теста"
+                    renderActions={renderSubmittedActions}
+                />
+            </Stack>
+        </Box>
     );
 };
