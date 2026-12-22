@@ -17,6 +17,7 @@ import ArrowDownwardIcon from "@mui/icons-material/ArrowDownward";
 import DeleteIcon from "@mui/icons-material/Delete";
 import AddCircleOutlineIcon from "@mui/icons-material/AddCircleOutline";
 import LightbulbOutlinedIcon from "@mui/icons-material/LightbulbOutlined";
+import {MarkdownEditor} from "../markdown/MarkdownEditor.tsx";
 import type {QuizQuestionsUpsertRequest} from "../../api/generated/model";
 
 interface HintsEditorProps {
@@ -115,22 +116,25 @@ export const HintsEditor = ({nestIndex, control}: HintsEditorProps) => {
                                     </Box>
 
                                     <Box display="flex" gap={2} flexDirection={{xs: 'column', sm: 'row'}}>
-                                        <Controller
-                                            name={`questions.${nestIndex}.hints.${k}.text`}
-                                            control={control}
-                                            rules={{required: "Текст подсказки обязателен"}}
-                                            render={({field: textField, fieldState}) => (
-                                                <TextField
-                                                    {...textField}
-                                                    value={textField.value ?? ""}
-                                                    size="small"
-                                                    fullWidth
-                                                    label="Текст подсказки"
-                                                    error={!!fieldState.error}
-                                                    helperText={fieldState.error?.message}
-                                                />
-                                            )}
-                                        />
+                                        <Box sx={{flex: 1, minWidth: 0}}>
+                                            <Controller
+                                                name={`questions.${nestIndex}.hints.${k}.text`}
+                                                control={control}
+                                                rules={{required: "Текст подсказки обязателен"}}
+                                                render={({field: textField, fieldState}) => (
+                                                    <MarkdownEditor
+                                                        value={textField.value}
+                                                        onChange={textField.onChange}
+                                                        label="Текст подсказки"
+                                                        addLabel="Добавить текст подсказки"
+                                                        removeLabel="Удалить подсказку"
+                                                        minHeight={60}
+                                                        error={!!fieldState.error}
+                                                        helperText={fieldState.error?.message}
+                                                    />
+                                                )}
+                                            />
+                                        </Box>
 
                                         <Controller
                                             name={`questions.${nestIndex}.hints.${k}.scorePenalty`}

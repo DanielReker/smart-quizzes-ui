@@ -6,6 +6,7 @@ import {useNavigate, useParams} from 'react-router';
 import {useGetQuizShort, useGetQuizStats} from '../api/generated';
 import type {QuizUserStatsDto} from '../api/generated/model';
 import QuizStatus from '../components/QuizStatus.tsx';
+import {MarkdownText} from '../components/markdown/MarkdownText.tsx';
 import {QuestionsStatsTable} from '../components/stats/QuestionsStatsTable.tsx';
 import {UserSubmissionsDialog} from '../components/stats/UserSubmissionsDialog.tsx';
 import {UsersStatsTable} from '../components/stats/UsersStatsTable.tsx';
@@ -101,9 +102,10 @@ export const StatsPage = () => {
             </Stack>
 
             {quiz?.description && (
-                <Typography variant="body1" color="text.secondary" sx={{mt: 1, whiteSpace: 'pre-line'}}>
-                    {quiz.description}
-                </Typography>
+                <MarkdownText
+                    value={quiz.description}
+                    sx={{mt: 1, color: 'text.secondary', fontSize: '1rem'}}
+                />
             )}
 
             <Paper variant="outlined" sx={{p: 3, my: 3}}>

@@ -20,6 +20,7 @@ import CancelIcon from '@mui/icons-material/Cancel';
 import LightbulbIcon from '@mui/icons-material/Lightbulb';
 import LightbulbOutlinedIcon from '@mui/icons-material/LightbulbOutlined';
 import type {AnswerResponseObjectVariant} from '../../api/generated/model';
+import {MarkdownText} from '../markdown/MarkdownText.tsx';
 import {formatScore} from '../../utils/format.ts';
 
 export interface AnswerValueState {
@@ -95,9 +96,10 @@ export const SubmissionAnswerCard = ({
                 </Box>
 
                 {answer.questionDescription && (
-                    <Typography variant="body2" color="text.secondary" sx={{ mb: 2, whiteSpace: 'pre-line' }}>
-                        {answer.questionDescription}
-                    </Typography>
+                    <MarkdownText
+                        value={answer.questionDescription}
+                        sx={{ mb: 2, fontSize: '0.875rem', color: 'text.secondary' }}
+                    />
                 )}
 
                 {answer.revealedHints && answer.revealedHints.length > 0 && (
@@ -118,10 +120,11 @@ export const SubmissionAnswerCard = ({
                                     }}
                                 >
                                     <LightbulbIcon color="warning" fontSize="small" />
-                                    <Box sx={{ flexGrow: 1 }}>
+                                    <Box sx={{ flexGrow: 1, minWidth: 0 }}>
                                         <Typography variant="body2" fontWeight={500}>
-                                            Подсказка {idx + 1}: {hint.text}
+                                            Подсказка {idx + 1}
                                         </Typography>
+                                        <MarkdownText value={hint.text} sx={{ mt: 0.5, fontSize: '0.875rem' }} />
                                     </Box>
                                     {hint.scorePenalty > 0 && (
                                         <Chip
@@ -346,9 +349,10 @@ export const SubmissionAnswerCard = ({
                                 <Typography variant="caption" color="success.dark" fontWeight={600} display="block">
                                     Образец правильного ответа:
                                 </Typography>
-                                <Typography variant="body2" sx={{ mt: 0.5, whiteSpace: 'pre-line' }}>
-                                    {answer.sampleCorrectAnswer}
-                                </Typography>
+                                <MarkdownText
+                                    value={answer.sampleCorrectAnswer}
+                                    sx={{ mt: 0.5, fontSize: '0.875rem' }}
+                                />
                             </Paper>
                         )}
 
@@ -365,9 +369,10 @@ export const SubmissionAnswerCard = ({
                                 <Typography variant="caption" color="info.dark" fontWeight={600} display="block">
                                     Отзыв проверяющего:
                                 </Typography>
-                                <Typography variant="body2" sx={{ mt: 0.5, whiteSpace: 'pre-line' }}>
-                                    {answer.feedback}
-                                </Typography>
+                                <MarkdownText
+                                    value={answer.feedback}
+                                    sx={{ mt: 0.5, fontSize: '0.875rem' }}
+                                />
                             </Paper>
                         )}
                     </Box>

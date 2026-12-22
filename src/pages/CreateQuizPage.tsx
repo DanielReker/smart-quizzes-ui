@@ -13,7 +13,7 @@ export const CreateQuizPage = () => {
 
     const [settings, setSettings] = useState<QuizSettingsData>({
         name: '',
-        description: '',
+        description: null,
         allowAnonymous: false,
         hasAttemptsLimit: false,
         maxAttempts: 1,
@@ -77,7 +77,7 @@ export const CreateQuizPage = () => {
 
         const payload: QuizCreateRequest = {
             name: settings.name.trim(),
-            description: settings.description.trim() ? settings.description.trim() : null,
+            description: settings.description?.trim() ? settings.description.trim() : null,
             allowAnonymous: settings.allowAnonymous,
             maxAttempts: settings.hasAttemptsLimit
                 ? Math.max(1, Math.floor(Number(settings.maxAttempts)))

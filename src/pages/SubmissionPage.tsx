@@ -42,6 +42,7 @@ import type {
     AnswerSubmitRequestVariant
 } from '../api/generated/model';
 import {type AnswerValueState, SubmissionAnswerCard} from '../components/questions/SubmissionAnswerCard.tsx';
+import {MarkdownText} from '../components/markdown/MarkdownText.tsx';
 import {formatScore} from '../utils/format.ts';
 import {getTotalDurationSeconds, parseIsoDuration} from '../utils/duration.ts';
 
@@ -473,9 +474,10 @@ export const SubmissionPage = () => {
                             {shortQuiz?.name || 'Прохождение теста'}
                         </Typography>
                         {shortQuiz?.description && (
-                            <Typography variant="body2" color="text.secondary">
-                                {shortQuiz.description}
-                            </Typography>
+                            <MarkdownText
+                                value={shortQuiz.description}
+                                sx={{ fontSize: '0.875rem', color: 'text.secondary' }}
+                            />
                         )}
                     </Box>
 

@@ -26,6 +26,7 @@ import {useCreateSubmission, useGetQuizShort, useGetUserSubmissions} from '../ap
 import {useAuth} from '../auth/AuthContext.tsx';
 import {QuizAttemptsList} from '../components/QuizAttemptsList.tsx';
 import QuizStatus from '../components/QuizStatus.tsx';
+import {MarkdownText} from '../components/markdown/MarkdownText.tsx';
 import {formatHumanDuration, parseIsoDuration} from '../utils/duration.ts';
 import {formatAccessMode} from '../utils/format.ts';
 
@@ -197,13 +198,10 @@ export const TakeQuizPage = () => {
                     </Box>
 
                     {quiz.description && (
-                        <Typography
-                            variant="body1"
-                            color="text.secondary"
-                            sx={{ mb: 4, whiteSpace: 'pre-line' }}
-                        >
-                            {quiz.description}
-                        </Typography>
+                        <MarkdownText
+                            value={quiz.description}
+                            sx={{ mb: 4, color: 'text.secondary', fontSize: '1rem' }}
+                        />
                     )}
 
                     <Grid container spacing={2} sx={{ mb: 4 }}>

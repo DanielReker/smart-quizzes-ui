@@ -221,7 +221,7 @@ function validateSettings(data: QuizSettingsData): string | null {
 function getQuizUpdatePayload(data: QuizSettingsData): QuizUpdateRequest {
     return {
         name: data.name.trim(),
-        description: data.description.trim() ? data.description.trim() : null,
+        description: data.description?.trim() ? data.description.trim() : null,
         allowAnonymous: data.allowAnonymous,
         maxAttempts: data.hasAttemptsLimit
             ? Math.max(1, Math.floor(Number(data.maxAttempts)))
@@ -236,7 +236,7 @@ function initSettings(quiz: QuizResponse): QuizSettingsData {
     const duration = parseIsoDuration(quiz.timeToComplete);
     return {
         name: quiz.name ?? '',
-        description: quiz.description ?? '',
+        description: quiz.description ?? null,
         allowAnonymous: Boolean(quiz.allowAnonymous),
         hasAttemptsLimit: quiz.maxAttempts !== null && quiz.maxAttempts !== undefined,
         maxAttempts: quiz.maxAttempts ?? 1,

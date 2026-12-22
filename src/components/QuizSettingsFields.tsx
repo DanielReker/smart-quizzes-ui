@@ -1,9 +1,10 @@
 import {Box, Chip, Divider, FormControlLabel, Paper, Switch, TextField, Typography} from '@mui/material';
+import {MarkdownEditor} from './markdown/MarkdownEditor.tsx';
 import {formatHumanDuration, getTotalDurationSeconds} from '../utils/duration';
 
 export interface QuizSettingsData {
     name: string;
-    description: string;
+    description: string | null;
     allowAnonymous: boolean;
     hasAttemptsLimit: boolean;
     maxAttempts: number;
@@ -48,18 +49,16 @@ export const QuizSettingsFields = ({
                         disabled={disabled}
                         slotProps={{htmlInput: {maxLength: 255}}}
                     />
-                    <TextField
-                        fullWidth
-                        label="Описание"
-                        value={values.description}
-                        onChange={(e) =>
-                            onChange((prev) => ({ ...prev, description: e.target.value }))
-                        }
-                        margin="normal"
-                        multiline
-                        rows={3}
-                        disabled={disabled}
-                    />
+                    <Box sx={{ mt: 1 }}>
+                        <MarkdownEditor
+                            label="Описание"
+                            value={values.description}
+                            onChange={(description) =>
+                                onChange((prev) => ({ ...prev, description }))
+                            }
+                            disabled={disabled}
+                        />
+                    </Box>
                 </Box>
             )}
 

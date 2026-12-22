@@ -5,6 +5,7 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import {type Control, Controller, type UseFormSetValue} from "react-hook-form";
 import {ChoiceOptionsEditor} from "./ChoiceOptionsEditor.tsx";
 import {HintsEditor} from "./HintsEditor.tsx";
+import {MarkdownEditor} from "../markdown/MarkdownEditor.tsx";
 import type {QuestionDtoVariant, QuizQuestionsUpsertRequest} from "../../api/generated/model";
 
 interface QuestionCardProps {
@@ -95,14 +96,11 @@ export const QuestionCard = ({
                         name={`questions.${index}.description`}
                         control={control}
                         render={({field: descField, fieldState}) => (
-                            <TextField
-                                {...descField}
-                                value={descField.value ?? ""}
+                            <MarkdownEditor
+                                value={descField.value}
+                                onChange={descField.onChange}
                                 label="Описание вопроса"
-                                fullWidth
-                                multiline
-                                minRows={1}
-                                maxRows={3}
+                                minHeight={80}
                                 error={!!fieldState.error}
                                 helperText={fieldState.error?.message}
                             />
@@ -135,7 +133,7 @@ export const QuestionCard = ({
                     </Box>
 
                     {dtype === 'text' && (
-                        <Box display="flex" gap={2} flexDirection={{xs: 'column', sm: 'row'}}>
+                        <Box display="flex" gap={2} alignItems="flex-start" flexDirection={{xs: 'column', sm: 'row'}}>
                             <Controller
                                 name={`questions.${index}.maxLength`}
                                 control={control}
@@ -152,20 +150,22 @@ export const QuestionCard = ({
                                 )}
                             />
 
-                            <Controller
-                                name={`questions.${index}.sampleCorrectAnswer`}
-                                control={control}
-                                render={({field: sampleField, fieldState}) => (
-                                    <TextField
-                                        {...sampleField}
-                                        value={sampleField.value ?? ""}
-                                        label="Пример правильного ответа"
-                                        fullWidth
-                                        error={!!fieldState.error}
-                                        helperText={fieldState.error?.message}
-                                    />
-                                )}
-                            />
+                            <Box sx={{flex: 1, minWidth: 0}}>
+                                <Controller
+                                    name={`questions.${index}.sampleCorrectAnswer`}
+                                    control={control}
+                                    render={({field: sampleField, fieldState}) => (
+                                        <MarkdownEditor
+                                            value={sampleField.value}
+                                            onChange={sampleField.onChange}
+                                            label="Пример правильного ответа"
+                                            minHeight={80}
+                                            error={!!fieldState.error}
+                                            helperText={fieldState.error?.message}
+                                        />
+                                    )}
+                                />
+                            </Box>
                         </Box>
                     )}
 
