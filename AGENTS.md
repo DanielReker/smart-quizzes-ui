@@ -9,6 +9,11 @@ Smart Quizzes UI is a React 19 + TypeScript + Vite SPA for a quiz platform backe
 - `npm run lint` runs ESLint.
 - `npx orval` regenerates the API client from `src/api/api-docs.yaml` (no npm script exists for it).
 
+## Manual testing
+
+- Local API dev server direct URL is `http://localhost:8080`, or via Vite dev proxy: `http://localhost:5173/api`.
+- If you need to manually test some features end-to-end with local dev server, you can use test AI teacher account (role `TEACHER`) with login `ai.teacher.test` and password `123456`. Feel free to register new student accounts on local dev server either via API or UI if you need to.
+
 ## API layer
 
 - `src/api/api-docs.yaml` (OpenAPI 3.1, exported from Spring Boot) is the single source of truth. For API changes, edit this file first, then run `npx orval`. Never hand-write request types or calls.
