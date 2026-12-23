@@ -1,4 +1,4 @@
-import {useMemo, useState} from 'react';
+import {type ReactNode, useMemo, useState} from 'react';
 import {
     Alert,
     Box,
@@ -14,6 +14,8 @@ import {
     Typography
 } from '@mui/material';
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
+import HourglassEmptyIcon from '@mui/icons-material/HourglassEmpty';
+import HourglassFullIcon from '@mui/icons-material/HourglassFull';
 import HelpOutlineIcon from '@mui/icons-material/HelpOutline';
 import TimerIcon from '@mui/icons-material/Timer';
 import RepeatIcon from '@mui/icons-material/Repeat';
@@ -23,12 +25,34 @@ import LockOpenIcon from '@mui/icons-material/LockOpen';
 import LoginIcon from '@mui/icons-material/Login';
 import {useLocation, useNavigate, useParams} from 'react-router';
 import {useCreateSubmission, useGetQuizShort, useGetUserSubmissions} from '../api/generated';
+import type {ShortQuizResponse} from '../api/generated/model';
 import {useAuth} from '../auth/AuthContext.tsx';
 import {QuizAttemptsList} from '../components/QuizAttemptsList.tsx';
 import QuizStatus from '../components/QuizStatus.tsx';
 import {MarkdownText} from '../components/markdown/MarkdownText.tsx';
 import {formatHumanDuration, parseIsoDuration} from '../utils/duration.ts';
 import {formatAccessMode} from '../utils/format.ts';
+
+interface QuizStatusCopy {
+    message: string;
+    buttonLabel: string;
+    buttonIcon: ReactNode;
+}
+
+// Черновик и завершённый тест рисуются той же карточкой, что и активный.
+// Отличаются только поясняющий алерт над кнопкой, а также подпись и иконка кнопки.
+const QUIZ_STATUS_COPY: Partial<Record<ShortQuizResponse['status'], QuizStatusCopy>> = {
+    DRAFT: {
+        message: 'Тест ещё не начался. Как только преподаватель его запустит, страница обновится сама.',
+        buttonLabel: 'Тест ещё не начался',
+        buttonIcon: <HourglassEmptyIcon/>
+    },
+    FINISHED: {
+        message: 'Прием ответов на этот тест окончен.',
+        buttonLabel: 'Тест завершён',
+        buttonIcon: <HourglassFullIcon/>
+    }
+};
 
 export const TakeQuizPage = () => {
     const { quizId: id } = useParams<{ quizId: string }>();
@@ -49,7 +73,14 @@ export const TakeQuizPage = () => {
         severity: 'success'
     });
 
-    const { data: quiz, isLoading, error } = useGetQuizShort(id);
+    const { data: quiz, isLoading, error } = useGetQuizShort(id, {
+        query: {
+            retry: false,
+            // Черновик может стать активным в любой момент, поэтому опрашиваем сервер,
+            // чтобы ученику не нужно было обновлять страницу вручную
+            refetchInterval: (query) => (query.state.data?.status === 'DRAFT' ? 10000 : false)
+        }
+    });
     const { mutateAsync: startSubmission, isPending: isStarting } = useCreateSubmission();
 
     const location = useLocation();
@@ -112,65 +143,21 @@ export const TakeQuizPage = () => {
 
     const requiresAuth = !quiz.allowAnonymous && !isRegistered;
 
-    if (quiz.status === 'DRAFT') {
-        return (
-            <Container maxWidth="sm" sx={{ mt: 6 }}>
-                <Card sx={{ p: 4, textAlign: 'center' }}>
-                    <Typography variant="h5" gutterBottom>
-                        Тест ещё не начался
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
-                        Данный тест находится в статусе черновика и пока недоступен для прохождения.
-                    </Typography>
-                    <Stack direction="row" spacing={2} justifyContent="center">
-                        <Button variant="outlined" onClick={() => navigate('/')}>
-                            На главную
-                        </Button>
-                        <Button
-                            variant="contained"
-                            onClick={() => navigate(`/quizzes/${id}/edit`)}
-                        >
-                            Перейти к редактированию
-                        </Button>
-                    </Stack>
-                </Card>
-            </Container>
-        );
-    }
-
-    if (quiz.status === 'FINISHED') {
-        return (
-            <Container maxWidth="sm" sx={{ mt: 6 }}>
-                <Card sx={{ p: 4, textAlign: 'center' }}>
-                    <Typography variant="h5" gutterBottom>
-                        Тест уже завершён
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
-                        Прием ответов на этот тест окончен.
-                    </Typography>
-                    <Stack direction="row" spacing={2} justifyContent="center">
-                        <Button variant="outlined" onClick={() => navigate('/')}>
-                            На главную
-                        </Button>
-                        <Button
-                            variant="contained"
-                            onClick={() => navigate(`/quizzes/${id}/stats`)}
-                        >
-                            Просмотреть статистику
-                        </Button>
-                    </Stack>
-                </Card>
-
-                {userId && !requiresAuth && (
-                    <QuizAttemptsList
-                        attempts={attempts}
-                        bestSubmissionId={submissionsData?.bestSubmissionId}
-                        hasAttemptsLeft={hasAttemptsLeft}
-                    />
-                )}
-            </Container>
-        );
-    }
+    const statusCopy = QUIZ_STATUS_COPY[quiz.status];
+    const startButtonLabel = isStarting
+        ? 'Создание попытки...'
+        : statusCopy
+          ? statusCopy.buttonLabel
+          : hasAttemptsLeft
+            ? 'Начать попытку'
+            : 'Попытки закончились';
+    const startButtonIcon = isStarting ? (
+        <CircularProgress size={22} color="inherit" />
+    ) : statusCopy ? (
+        statusCopy.buttonIcon
+    ) : (
+        <PlayArrowIcon />
+    );
 
     const duration = parseIsoDuration(quiz.timeToComplete);
     const formattedDuration = quiz.timeToComplete
@@ -270,6 +257,12 @@ export const TakeQuizPage = () => {
                         </Grid>
                     </Grid>
 
+                    {statusCopy && (
+                        <Alert severity="info" icon={statusCopy.buttonIcon} sx={{ mb: 3 }}>
+                            {statusCopy.message}
+                        </Alert>
+                    )}
+
                     {requiresAuth ? (
                         <Stack spacing={2.5} alignItems="center" sx={{ mt: 4 }}>
                             <Alert
@@ -299,22 +292,12 @@ export const TakeQuizPage = () => {
                             <Button
                                 variant="contained"
                                 size="large"
-                                startIcon={
-                                    isStarting ? (
-                                        <CircularProgress size={22} color="inherit" />
-                                    ) : (
-                                        <PlayArrowIcon />
-                                    )
-                                }
-                                disabled={isStarting || !hasAttemptsLeft}
+                                startIcon={startButtonIcon}
+                                disabled={isStarting || Boolean(statusCopy) || !hasAttemptsLeft}
                                 onClick={handleStartAttempt}
                                 sx={{ px: 5, py: 1.8, fontSize: '1.1rem', borderRadius: 2 }}
                             >
-                                {isStarting
-                                    ? 'Создание попытки...'
-                                    : hasAttemptsLeft
-                                        ? 'Начать попытку'
-                                        : 'Попытки закончились'}
+                                {startButtonLabel}
                             </Button>
                         </Box>
                     )}

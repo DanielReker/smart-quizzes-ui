@@ -22,14 +22,12 @@ import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import PlayCircle from '@mui/icons-material/PlayCircle';
 import SettingsIcon from '@mui/icons-material/Settings';
-import StopCircle from '@mui/icons-material/StopCircle';
-import {useNavigate, useParams} from 'react-router';
+import {Navigate, useNavigate, useParams} from 'react-router';
 import {useQueryClient} from '@tanstack/react-query';
 
 import {
     getGetQuizQueryKey,
     useAiGenerateQuestions,
-    useFinishQuiz,
     useGetQuiz,
     useStartQuiz,
     useUpdateQuiz,
@@ -46,9 +44,10 @@ import {
     type TextQuestionDto
 } from '../api/generated/model';
 import {QuestionCard} from '../components/questions/QuestionCard.tsx';
+import {QuizAccessDenied} from '../components/QuizAccessDenied.tsx';
 import QuizStatus from '../components/QuizStatus.tsx';
-import {QuizNavigation} from '../components/QuizNavigation.tsx';
 import {type QuizSettingsData, QuizSettingsFields} from '../components/QuizSettingsFields.tsx';
+import {isForbidden} from '../utils/apiError.ts';
 import {formatHumanDuration, formatIsoDuration, getTotalDurationSeconds, parseIsoDuration} from '../utils/duration';
 
 function prepareChoiceQuestionForSave(
@@ -286,15 +285,6 @@ const EditQuizContent = ({id, initialQuiz}: {id: string; initialQuiz: QuizRespon
         }
     });
 
-    const {mutateAsync: finishQuiz, isPending: isFinishing} = useFinishQuiz({
-        mutation: {
-            onSuccess: (updatedQuizData) => {
-                queryClient.setQueryData(getGetQuizQueryKey(id), updatedQuizData);
-                setQuiz(updatedQuizData);
-            }
-        }
-    });
-
     const {control, handleSubmit, reset, setValue} = useForm<QuizQuestionsUpsertRequest>({
         defaultValues: {questions: prepareQuestionsForForm(initialQuiz.questions || [])}
     });
@@ -444,277 +434,221 @@ const EditQuizContent = ({id, initialQuiz}: {id: string; initialQuiz: QuizRespon
                             {isStarting ? 'Запуск...' : 'Запустить тест'}
                         </Button>
                     )}
-                    {quiz.status === 'ACTIVE' && (
-                        <Button
-                            variant="contained"
-                            color="warning"
-                            endIcon={<StopCircle />}
-                            disabled={isFinishing}
-                            onClick={() => finishQuiz({quizId: id})}
-                        >
-                            {isFinishing ? 'Завершение...' : 'Завершить тест'}
-                        </Button>
-                    )}
                 </Box>
-
-                <QuizNavigation quizId={id} status={quiz.status} />
             </Box>
 
-            {isDraft ? (
-                <>
-                    <Accordion
-                        variant="outlined"
+            <Accordion
+                variant="outlined"
+                sx={{
+                    mb: 3,
+                    borderRadius: '8px !important',
+                    '&:before': {display: 'none'}
+                }}
+            >
+                <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+                    <Box
                         sx={{
-                            mb: 3,
-                            borderRadius: '8px !important',
-                            '&:before': {display: 'none'}
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: 1.5,
+                            flexWrap: 'wrap',
+                            width: '100%',
+                            pr: 2
                         }}
                     >
-                        <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-                            <Box
-                                sx={{
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    gap: 1.5,
-                                    flexWrap: 'wrap',
-                                    width: '100%',
-                                    pr: 2
-                                }}
-                            >
-                                <SettingsIcon color="action" />
-                                <Typography variant="h6" sx={{mr: 'auto', fontSize: '1.05rem'}}>
-                                    Параметры теста
-                                </Typography>
-                                <Chip
-                                    size="small"
-                                    label={settings.allowAnonymous ? 'Анонимно: да' : 'Анонимно: нет'}
-                                    color={settings.allowAnonymous ? 'success' : 'default'}
-                                    variant="outlined"
-                                />
-                                <Chip
-                                    size="small"
-                                    label={
-                                        settings.hasAttemptsLimit
-                                            ? `Попыток: ${settings.maxAttempts}`
-                                            : 'Попытки: без ограничений'
-                                    }
-                                    variant="outlined"
-                                />
-                                <Chip
-                                    size="small"
-                                    label={
-                                        settings.hasTimeLimit
-                                            ? `Время: ${formatHumanDuration(
-                                                  settings.timeHours,
-                                                  settings.timeMinutes,
-                                                  settings.timeSeconds
-                                              )}`
-                                            : 'Время: без ограничений'
-                                    }
-                                    variant="outlined"
-                                />
-                            </Box>
-                        </AccordionSummary>
-                        <AccordionDetails sx={{pt: 1, pb: 2.5, px: 3}}>
-                            <QuizSettingsFields
-                                values={settings}
-                                onChange={setSettings}
-                                disabled={isGlobalLoading}
-                            />
-                            <Box sx={{display: 'flex', justifyContent: 'flex-end', mt: 2.5}}>
-                                <Button
-                                    variant="contained"
-                                    onClick={handleSaveSettingsOnly}
-                                    disabled={isGlobalLoading}
-                                >
-                                    {isUpdatingQuiz ? (
-                                        <CircularProgress size={24} color="inherit" />
-                                    ) : (
-                                        'Сохранить параметры'
-                                    )}
-                                </Button>
-                            </Box>
-                        </AccordionDetails>
-                    </Accordion>
-
-                    <Card sx={{mb: 4, border: '1px dashed', borderColor: 'primary.main', bgcolor: '#f9faff'}}>
-                        <CardContent>
-                            <Box display="flex" alignItems="center" gap={1} mb={2}>
-                                <AutoAwesomeIcon color="primary" />
-                                <Typography variant="h6" color="primary">ИИ-ассистент</Typography>
-                            </Box>
-                            <Typography variant="body2" color="text.secondary" sx={{mb: 2}}>
-                                Введите тему или инструкции (например, "Добавь 3 вопроса про потоки в Java")
-                                и ИИ обновит ваш тест. Вопросы будут сохранены автоматически.
-                            </Typography>
-
-                            <Box display="flex" gap={2} alignItems="flex-start">
-                                <TextField
-                                    fullWidth
-                                    multiline
-                                    minRows={2}
-                                    maxRows={6}
-                                    placeholder="Пример: Сгенерируй тест на тему Java Stream API. Он должен содержать 5 вопросов, от простых к сложным. Используй вопросы разных типов"
-                                    value={aiPrompt}
-                                    onChange={(e) => setAiPrompt(e.target.value)}
-                                    disabled={isGlobalLoading}
-                                    slotProps={{
-                                        input: {
-                                            startAdornment: (
-                                                <InputAdornment position="start">
-                                                    <AutoAwesomeIcon fontSize="small" color="disabled"/>
-                                                </InputAdornment>
-                                            ),
-                                        }
-                                    }}
-                                />
-                                <Button
-                                    variant="contained"
-                                    onClick={handleSubmit(onAiGenerate)}
-                                    disabled={isGlobalLoading || !aiPrompt.trim()}
-                                    sx={{minWidth: 120, mt: 1}}
-                                >
-                                    {isGenerating ? <CircularProgress size={24} color="inherit"/> : 'Сгенерировать'}
-                                </Button>
-                            </Box>
-                        </CardContent>
-                    </Card>
-
-                    <Divider sx={{mb: 3}} />
-
-                    <form onSubmit={handleSubmit(onManualSave)}>
-                        {fields.map((field, index) => (
-                            <QuestionCard
-                                key={field.fieldId}
-                                index={index}
-                                field={field}
-                                control={control}
-                                setValue={setValue}
-                                remove={remove}
-                                move={move}
-                                isFirst={index === 0}
-                                isLast={index === fields.length - 1}
-                            />
-                        ))}
-
-                        <Box sx={{display: 'flex', gap: 2, mt: 3, mb: 10, flexWrap: 'wrap'}}>
-                            <Button
-                                variant="outlined"
-                                startIcon={<AddCircleOutlineIcon />}
-                                disabled={isGlobalLoading}
-                                onClick={() => append({
-                                    dtype: 'text',
-                                    name: '',
-                                    position: fields.length,
-                                    maxScore: 1,
-                                    hints: [],
-                                    maxLength: 1000,
-                                    sampleCorrectAnswer: ''
-                                })}
-                            >
-                                Текст
-                            </Button>
-
-                            <Button
-                                variant="outlined"
-                                startIcon={<AddCircleOutlineIcon />}
-                                disabled={isGlobalLoading}
-                                onClick={() => append({
-                                    dtype: 'single-choice',
-                                    name: '',
-                                    position: fields.length,
-                                    maxScore: 1,
-                                    hints: [],
-                                    possibleChoices: []
-                                })}
-                            >
-                                Одиночный выбор
-                            </Button>
-
-                            <Button
-                                variant="outlined"
-                                startIcon={<AddCircleOutlineIcon />}
-                                disabled={isGlobalLoading}
-                                onClick={() => append({
-                                    dtype: 'multi-choice',
-                                    name: '',
-                                    position: fields.length,
-                                    maxScore: 1,
-                                    hints: [],
-                                    possibleChoices: []
-                                })}
-                            >
-                                Множественный выбор
-                            </Button>
-                        </Box>
-
-                        <Box
-                            sx={{
-                                position: 'fixed',
-                                bottom: 0,
-                                left: 0,
-                                right: 0,
-                                p: 2,
-                                bgcolor: 'background.paper',
-                                borderTop: '1px solid #ddd',
-                                display: 'flex',
-                                justifyContent: 'center',
-                                zIndex: 1000,
-                                boxShadow: '0px -2px 10px rgba(0,0,0,0.1)'
-                            }}
-                        >
-                            <Button
-                                type="submit"
-                                variant="contained"
-                                size="large"
-                                disabled={isGlobalLoading}
-                                sx={{width: 300}}
-                            >
-                                {isSaving || isUpdatingQuiz ? 'Сохранение...' : 'Сохранить изменения'}
-                            </Button>
-                        </Box>
-                    </form>
-                </>
-            ) : (
-                <Card sx={{p: 4, textAlign: 'center'}}>
-                    <Typography variant="h6" color="text.secondary">
-                        Тест активен, редактирование недоступно
-                    </Typography>
-                    <Box sx={{display: 'flex', justifyContent: 'center', gap: 1, mt: 2, flexWrap: 'wrap'}}>
+                        <SettingsIcon color="action" />
+                        <Typography variant="h6" sx={{mr: 'auto', fontSize: '1.05rem'}}>
+                            Параметры теста
+                        </Typography>
                         <Chip
-                            label={quiz.allowAnonymous ? 'Анонимный доступ: да' : 'Анонимный доступ: нет'}
-                            color={quiz.allowAnonymous ? 'success' : 'default'}
+                            size="small"
+                            label={settings.allowAnonymous ? 'Анонимно: да' : 'Анонимно: нет'}
+                            color={settings.allowAnonymous ? 'success' : 'default'}
                             variant="outlined"
                         />
                         <Chip
+                            size="small"
                             label={
-                                quiz.maxAttempts !== null && quiz.maxAttempts !== undefined
-                                    ? `Попыток: ${quiz.maxAttempts}`
+                                settings.hasAttemptsLimit
+                                    ? `Попыток: ${settings.maxAttempts}`
                                     : 'Попытки: без ограничений'
                             }
                             variant="outlined"
                         />
                         <Chip
+                            size="small"
                             label={
-                                quiz.timeToComplete
-                                    ? `Время: ${(() => {
-                                          const d = parseIsoDuration(quiz.timeToComplete);
-                                          return formatHumanDuration(d.hours, d.minutes, d.seconds);
-                                      })()}`
+                                settings.hasTimeLimit
+                                    ? `Время: ${formatHumanDuration(
+                                          settings.timeHours,
+                                          settings.timeMinutes,
+                                          settings.timeSeconds
+                                      )}`
                                     : 'Время: без ограничений'
                             }
                             variant="outlined"
                         />
                     </Box>
+                </AccordionSummary>
+                <AccordionDetails sx={{pt: 1, pb: 2.5, px: 3}}>
+                    <QuizSettingsFields
+                        values={settings}
+                        onChange={setSettings}
+                        disabled={isGlobalLoading}
+                    />
+                    <Box sx={{display: 'flex', justifyContent: 'flex-end', mt: 2.5}}>
+                        <Button
+                            variant="contained"
+                            onClick={handleSaveSettingsOnly}
+                            disabled={isGlobalLoading}
+                        >
+                            {isUpdatingQuiz ? (
+                                <CircularProgress size={24} color="inherit" />
+                            ) : (
+                                'Сохранить параметры'
+                            )}
+                        </Button>
+                    </Box>
+                </AccordionDetails>
+            </Accordion>
+
+            <Card sx={{mb: 4, border: '1px dashed', borderColor: 'primary.main', bgcolor: '#f9faff'}}>
+                <CardContent>
+                    <Box display="flex" alignItems="center" gap={1} mb={2}>
+                        <AutoAwesomeIcon color="primary" />
+                        <Typography variant="h6" color="primary">ИИ-ассистент</Typography>
+                    </Box>
+                    <Typography variant="body2" color="text.secondary" sx={{mb: 2}}>
+                        Введите тему или инструкции (например, "Добавь 3 вопроса про потоки в Java")
+                        и ИИ обновит ваш тест. Вопросы будут сохранены автоматически.
+                    </Typography>
+
+                    <Box display="flex" gap={2} alignItems="flex-start">
+                        <TextField
+                            fullWidth
+                            multiline
+                            minRows={2}
+                            maxRows={6}
+                            placeholder="Пример: Сгенерируй тест на тему Java Stream API. Он должен содержать 5 вопросов, от простых к сложным. Используй вопросы разных типов"
+                            value={aiPrompt}
+                            onChange={(e) => setAiPrompt(e.target.value)}
+                            disabled={isGlobalLoading}
+                            slotProps={{
+                                input: {
+                                    startAdornment: (
+                                        <InputAdornment position="start">
+                                            <AutoAwesomeIcon fontSize="small" color="disabled"/>
+                                        </InputAdornment>
+                                    ),
+                                }
+                            }}
+                        />
+                        <Button
+                            variant="contained"
+                            onClick={handleSubmit(onAiGenerate)}
+                            disabled={isGlobalLoading || !aiPrompt.trim()}
+                            sx={{minWidth: 120, mt: 1}}
+                        >
+                            {isGenerating ? <CircularProgress size={24} color="inherit"/> : 'Сгенерировать'}
+                        </Button>
+                    </Box>
+                </CardContent>
+            </Card>
+
+            <Divider sx={{mb: 3}} />
+
+            <form onSubmit={handleSubmit(onManualSave)}>
+                {fields.map((field, index) => (
+                    <QuestionCard
+                        key={field.fieldId}
+                        index={index}
+                        field={field}
+                        control={control}
+                        setValue={setValue}
+                        remove={remove}
+                        move={move}
+                        isFirst={index === 0}
+                        isLast={index === fields.length - 1}
+                    />
+                ))}
+
+                <Box sx={{display: 'flex', gap: 2, mt: 3, mb: 10, flexWrap: 'wrap'}}>
                     <Button
-                        variant="contained"
-                        sx={{mt: 3}}
-                        onClick={() => navigate(`/quizzes/${id}/stats`)}
+                        variant="outlined"
+                        startIcon={<AddCircleOutlineIcon />}
+                        disabled={isGlobalLoading}
+                        onClick={() => append({
+                            dtype: 'text',
+                            name: '',
+                            position: fields.length,
+                            maxScore: 1,
+                            hints: [],
+                            maxLength: 1000,
+                            sampleCorrectAnswer: ''
+                        })}
                     >
-                        Просмотр статистики
+                        Текст
                     </Button>
-                </Card>
-            )}
+
+                    <Button
+                        variant="outlined"
+                        startIcon={<AddCircleOutlineIcon />}
+                        disabled={isGlobalLoading}
+                        onClick={() => append({
+                            dtype: 'single-choice',
+                            name: '',
+                            position: fields.length,
+                            maxScore: 1,
+                            hints: [],
+                            possibleChoices: []
+                        })}
+                    >
+                        Одиночный выбор
+                    </Button>
+
+                    <Button
+                        variant="outlined"
+                        startIcon={<AddCircleOutlineIcon />}
+                        disabled={isGlobalLoading}
+                        onClick={() => append({
+                            dtype: 'multi-choice',
+                            name: '',
+                            position: fields.length,
+                            maxScore: 1,
+                            hints: [],
+                            possibleChoices: []
+                        })}
+                    >
+                        Множественный выбор
+                    </Button>
+                </Box>
+
+                <Box
+                    sx={{
+                        position: 'fixed',
+                        bottom: 0,
+                        left: 0,
+                        right: 0,
+                        p: 2,
+                        bgcolor: 'background.paper',
+                        borderTop: '1px solid #ddd',
+                        display: 'flex',
+                        justifyContent: 'center',
+                        zIndex: 1000,
+                        boxShadow: '0px -2px 10px rgba(0,0,0,0.1)'
+                    }}
+                >
+                    <Button
+                        type="submit"
+                        variant="contained"
+                        size="large"
+                        disabled={isGlobalLoading}
+                        sx={{width: 300}}
+                    >
+                        {isSaving || isUpdatingQuiz ? 'Сохранение...' : 'Сохранить изменения'}
+                    </Button>
+                </Box>
+            </form>
 
             <Snackbar
                 open={notification.open}
@@ -737,15 +671,44 @@ const EditQuizContent = ({id, initialQuiz}: {id: string; initialQuiz: QuizRespon
 
 export const EditQuizPage = () => {
     const {quizId: id} = useParams<{quizId: string}>();
+    const navigate = useNavigate();
 
     if (!id) {
         throw new Error('Missing quizId param');
     }
 
-    const {data: quiz, isLoading: isQuizLoading} = useGetQuiz(id);
+    const {data: quiz, isLoading: isQuizLoading, error} = useGetQuiz(id, {query: {retry: false}});
 
-    if (isQuizLoading || !quiz) {
+    if (isQuizLoading) {
         return <Box display="flex" justifyContent="center" mt={4}><CircularProgress /></Box>;
+    }
+
+    if (error) {
+        if (isForbidden(error)) {
+            return (
+                <QuizAccessDenied
+                    title="Нет доступа к редактированию"
+                    description="Редактировать этот тест может только его автор."
+                />
+            );
+        }
+
+        return (
+            <Box sx={{py: 4}}>
+                <Alert severity="error">Не удалось загрузить тест</Alert>
+                <Button sx={{mt: 2}} variant="outlined" onClick={() => navigate('/')}>
+                    На главную
+                </Button>
+            </Box>
+        );
+    }
+
+    if (!quiz) {
+        return null;
+    }
+
+    if (quiz.status !== 'DRAFT') {
+        return <Navigate to={`/quizzes/${id}/stats`} replace/>;
     }
 
     return <EditQuizContent key={quiz.id} id={id} initialQuiz={quiz} />;

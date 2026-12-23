@@ -1,15 +1,39 @@
 import {useMemo, useState} from 'react';
-import {Alert, Box, Button, Divider, Grid, Paper, Skeleton, Stack, Tab, Tabs, Typography} from '@mui/material';
+import {
+    Alert,
+    Box,
+    Button,
+    Divider,
+    Grid,
+    Paper,
+    Skeleton,
+    Snackbar,
+    Stack,
+    Tab,
+    Tabs,
+    Typography
+} from '@mui/material';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import GroupsIcon from '@mui/icons-material/Groups';
-import {useNavigate, useParams} from 'react-router';
-import {useGetQuizShort, useGetQuizStats} from '../api/generated';
+import StopCircleIcon from '@mui/icons-material/StopCircle';
+import {Navigate, useNavigate, useParams} from 'react-router';
+import {useQueryClient} from '@tanstack/react-query';
+import {
+    getGetQuizQueryKey,
+    getGetQuizShortQueryKey,
+    getGetQuizStatsQueryKey,
+    useFinishQuiz,
+    useGetQuizShort,
+    useGetQuizStats
+} from '../api/generated';
 import type {QuizUserStatsDto} from '../api/generated/model';
+import {QuizAccessDenied} from '../components/QuizAccessDenied.tsx';
 import QuizStatus from '../components/QuizStatus.tsx';
 import {MarkdownText} from '../components/markdown/MarkdownText.tsx';
 import {QuestionsStatsTable} from '../components/stats/QuestionsStatsTable.tsx';
 import {UserSubmissionsDialog} from '../components/stats/UserSubmissionsDialog.tsx';
 import {UsersStatsTable} from '../components/stats/UsersStatsTable.tsx';
+import {isForbidden} from '../utils/apiError.ts';
 import {formatNumber} from '../utils/format.ts';
 
 type StatsTab = 'users' | 'questions';
@@ -37,17 +61,44 @@ export const StatsPage = () => {
         throw new Error('Missing quizId param');
     }
 
+    const queryClient = useQueryClient();
     const navigate = useNavigate();
     const [activeTab, setActiveTab] = useState<StatsTab>('users');
     const [selectedUser, setSelectedUser] = useState<QuizUserStatsDto | null>(null);
+    const [finishError, setFinishError] = useState(false);
 
-    const {data: quiz} = useGetQuizShort(id);
-    const {data: stats, isLoading, isError} = useGetQuizStats(id, {
+    const {data: quiz, isLoading: isQuizLoading, error: quizError} = useGetQuizShort(id, {
+        query: {retry: false}
+    });
+    const {
+        data: stats,
+        isLoading: isStatsLoading,
+        isError: isStatsError,
+        error: statsError
+    } = useGetQuizStats(id, {
         query: {
-            refetchInterval: 2000,
+            retry: false,
+            refetchInterval: (query) => {
+                if (isForbidden(query.state.error)) {
+                    return false;
+                }
+                return quiz?.status === 'ACTIVE' ? 2000 : false;
+            },
             refetchIntervalInBackground: true
         }
     });
+    const {mutateAsync: finishQuiz, isPending: isFinishing} = useFinishQuiz();
+
+    const handleFinishQuiz = async () => {
+        try {
+            await finishQuiz({quizId: id});
+            await queryClient.invalidateQueries({queryKey: getGetQuizShortQueryKey(id)});
+            await queryClient.invalidateQueries({queryKey: getGetQuizQueryKey(id)});
+            await queryClient.invalidateQueries({queryKey: getGetQuizStatsQueryKey(id)});
+        } catch {
+            setFinishError(true);
+        }
+    };
 
     const maxScoresByQuestionName = useMemo(() => {
         const maxScores = new Map<string, number>();
@@ -57,7 +108,31 @@ export const StatsPage = () => {
         return maxScores;
     }, [stats]);
 
-    if (isLoading && !stats) {
+    if (quizError) {
+        if (isForbidden(quizError)) {
+            return (
+                <QuizAccessDenied
+                    title="Нет доступа к тесту"
+                    description="Этот тест принадлежит другому пользователю."
+                />
+            );
+        }
+
+        return (
+            <Box sx={{py: 4}}>
+                <Alert severity="error">Не удалось загрузить тест</Alert>
+                <Button sx={{mt: 2}} variant="outlined" onClick={() => navigate('/')}>
+                    На главную
+                </Button>
+            </Box>
+        );
+    }
+
+    if (quiz?.status === 'DRAFT') {
+        return <Navigate to={`/quizzes/${id}/edit`} replace/>;
+    }
+
+    if (isQuizLoading || (isStatsLoading && !stats)) {
         return (
             <Box sx={{py: 4}}>
                 <Skeleton variant="text" width="40%" height={48}/>
@@ -67,7 +142,16 @@ export const StatsPage = () => {
         );
     }
 
-    if (isError || !stats) {
+    if (isStatsError || !stats) {
+        if (isForbidden(statsError)) {
+            return (
+                <QuizAccessDenied
+                    title="Нет доступа к статистике"
+                    description="Статистику этого теста видит только его автор."
+                />
+            );
+        }
+
         return (
             <Box sx={{py: 4}}>
                 <Alert severity="error">Не удалось загрузить статистику теста</Alert>
@@ -99,6 +183,17 @@ export const StatsPage = () => {
                     {quiz?.name ?? 'Статистика теста'}
                 </Typography>
                 {quiz && <QuizStatus status={quiz.status}/>}
+                {quiz?.status === 'ACTIVE' && (
+                    <Button
+                        variant="contained"
+                        color="warning"
+                        startIcon={<StopCircleIcon/>}
+                        disabled={isFinishing}
+                        onClick={handleFinishQuiz}
+                    >
+                        {isFinishing ? 'Завершение...' : 'Завершить тест'}
+                    </Button>
+                )}
             </Stack>
 
             {quiz?.description && (
@@ -172,6 +267,21 @@ export const StatsPage = () => {
                 open={Boolean(selectedUser)}
                 onClose={() => setSelectedUser(null)}
             />
+
+            <Snackbar
+                open={finishError}
+                autoHideDuration={5000}
+                onClose={() => setFinishError(false)}
+                anchorOrigin={{vertical: 'bottom', horizontal: 'center'}}
+            >
+                <Alert
+                    onClose={() => setFinishError(false)}
+                    severity="error"
+                    sx={{width: '100%', boxShadow: 3}}
+                >
+                    Не удалось завершить тест
+                </Alert>
+            </Snackbar>
         </Box>
     );
 };
