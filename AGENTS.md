@@ -38,4 +38,5 @@ Smart Quizzes UI is a React 19 + TypeScript + Vite SPA for a quiz platform backe
 - TypeScript strict mode with `verbatimModuleSyntax` (type-only imports must use `import type`), `erasableSyntaxOnly` (no enums or namespaces, use string literal unions), and `noUnusedLocals`/`noUnusedParameters` (the build fails on unused variables).
 - ESLint flat config combines js recommended, typescript-eslint recommended, react-hooks, and react-refresh. Export components from their own module.
 - Hand-written code uses 4-space indentation, single quotes, named exports, and relative imports (no path aliases). `QuizStatus`'s default export is legacy.
+- Do not leave comments in code unless absolutely necessary. Prefer self-explanatory names and structure over explanatory or section comments, including in `.env` files.
 - Styling is MUI only, via the `sx` prop. No CSS files or styled-components. `@toolpad/core` is an unused dependency, so do not build on top of it.

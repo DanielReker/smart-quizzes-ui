@@ -47,6 +47,7 @@ import {QuestionCard} from '../components/questions/QuestionCard.tsx';
 import {QuizAccessDenied} from '../components/QuizAccessDenied.tsx';
 import QuizStatus from '../components/QuizStatus.tsx';
 import {type QuizSettingsData, QuizSettingsFields} from '../components/QuizSettingsFields.tsx';
+import {ShareQuizButton} from '../components/ShareQuizButton.tsx';
 import {isForbidden} from '../utils/apiError.ts';
 import {formatHumanDuration, formatIsoDuration, getTotalDurationSeconds, parseIsoDuration} from '../utils/duration';
 
@@ -423,6 +424,7 @@ const EditQuizContent = ({id, initialQuiz}: {id: string; initialQuiz: QuizRespon
                 <Typography variant="h4" gutterBottom>{quiz.name}</Typography>
                 <Box display="flex" alignItems="center" gap={2} mb={2}>
                     <QuizStatus status={quiz.status || QuizResponseStatus.DRAFT} />
+                    <ShareQuizButton quizId={id} quizName={quiz.name} />
                     {isDraft && (
                         <Button
                             variant="contained"

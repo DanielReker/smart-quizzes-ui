@@ -29,6 +29,7 @@ import {
 import type {QuizUserStatsDto} from '../api/generated/model';
 import {QuizAccessDenied} from '../components/QuizAccessDenied.tsx';
 import QuizStatus from '../components/QuizStatus.tsx';
+import {ShareQuizButton} from '../components/ShareQuizButton.tsx';
 import {MarkdownText} from '../components/markdown/MarkdownText.tsx';
 import {QuestionsStatsTable} from '../components/stats/QuestionsStatsTable.tsx';
 import {UserSubmissionsDialog} from '../components/stats/UserSubmissionsDialog.tsx';
@@ -183,6 +184,7 @@ export const StatsPage = () => {
                     {quiz?.name ?? 'Статистика теста'}
                 </Typography>
                 {quiz && <QuizStatus status={quiz.status}/>}
+                {quiz && <ShareQuizButton quizId={id} quizName={quiz.name}/>}
                 {quiz?.status === 'ACTIVE' && (
                     <Button
                         variant="contained"

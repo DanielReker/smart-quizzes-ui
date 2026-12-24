@@ -29,6 +29,7 @@ import type {ShortQuizResponse} from '../api/generated/model';
 import {useAuth} from '../auth/AuthContext.tsx';
 import {QuizAttemptsList} from '../components/QuizAttemptsList.tsx';
 import QuizStatus from '../components/QuizStatus.tsx';
+import {ShareQuizButton} from '../components/ShareQuizButton.tsx';
 import {MarkdownText} from '../components/markdown/MarkdownText.tsx';
 import {formatHumanDuration, parseIsoDuration} from '../utils/duration.ts';
 import {formatAccessMode} from '../utils/format.ts';
@@ -177,11 +178,12 @@ export const TakeQuizPage = () => {
 
             <Card elevation={2}>
                 <CardContent sx={{ p: 4 }}>
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2 }}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2, flexWrap: 'wrap' }}>
                         <Typography variant="h4" component="h1" fontWeight={700}>
                             {quiz.name}
                         </Typography>
                         <QuizStatus status={quiz.status} />
+                        <ShareQuizButton quizId={id} quizName={quiz.name} />
                     </Box>
 
                     {quiz.description && (
